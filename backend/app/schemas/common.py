@@ -1,4 +1,4 @@
-"""Common response schemas for health and standardized errors."""
+"""Common response schemas for health, pagination, and standardized errors."""
 
 from typing import Any
 
@@ -33,3 +33,12 @@ class ReadinessResponse(BaseModel):
     status: str
     database: str
     postgis: str
+
+
+class PaginatedResponse[T](BaseModel):
+    """Standard paginated collection envelope."""
+
+    items: list[T]
+    total: int
+    page: int
+    page_size: int
