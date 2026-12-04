@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "./uploads"
     MAX_IMAGE_MB: int = Field(default=8, ge=1)
     MAX_IMAGE_PIXELS: int = Field(default=40_000_000, ge=1)
+    REPORT_SUBMISSIONS_PER_24H: int = Field(default=10, ge=1)
 
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",

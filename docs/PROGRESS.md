@@ -16,7 +16,10 @@
 - **B04 — Secure Image Storage**: `VERIFIED`
   - `StorageBackend` interface (`save`, `open`, `delete`, `exists`) and `LocalStorageBackend` with strict path-traversal protection and atomic writes under `UPLOAD_DIR`
   - `image_service` supporting JPEG/PNG/WebP by content decoding, chunked `MAX_IMAGE_MB` enforcement, `MAX_IMAGE_PIXELS` and `>= 320x320` checks, EXIF orientation transpose + full metadata stripping, server-generated `YYYY/MM/<uuid>.<ext>` keys, SHA-256 hashing, and rollback cleanup
-- **B05 — Hazard Reporting API**: `PLANNED`
+- **B05 — Hazard Reports and Status Engine**: `VERIFIED`
+  - Multipart report submission (`POST /api/v1/reports`, 1–3 photos, coordinate & active category checks, PostGIS `POINT(lon lat)`, 24h submission rate limit, atomic rollback cleanup)
+  - Report retrieval, `/api/v1/reports/mine` filtering/pagination, owner edit/soft-delete locks while `submitted`, visibility matrix, chronological history, and authorized image streaming
+  - Centralized `status_service.transition` engine with `SELECT ... FOR UPDATE` row locking, role/assignee authorization, mandatory remarks, and `resolved_at` lifecycle
 - **B06 — Duplicate Detection, Community Verification and Severity Scoring**: `PLANNED`
 - **B07 — Authority Assignment, Status Workflow and Notifications**: `PLANNED`
 

@@ -67,6 +67,13 @@ class ConflictError(AppError):
     default_message = "Resource conflict."
 
 
+class InvalidTransitionError(ConflictError):
+    """Raised when a report status transition is not allowed."""
+
+    default_code = "INVALID_TRANSITION"
+    default_message = "Invalid status transition."
+
+
 class ForbiddenError(AppError):
     """Raised when the caller lacks permission for an action."""
 
