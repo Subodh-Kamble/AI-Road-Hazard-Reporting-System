@@ -38,6 +38,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.add_middleware(RequestIDMiddleware)
 
     application.include_router(api_v1_router, prefix=resolved_settings.API_V1_PREFIX)
+    if settings is not None:
+        application.dependency_overrides[get_settings] = lambda: resolved_settings
     return application
 
 

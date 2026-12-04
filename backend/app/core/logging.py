@@ -34,7 +34,10 @@ def configure_logging(log_level: str = "INFO") -> None:
     )
 
     root = logging.getLogger()
-    root.handlers.clear()
+    for existing in list(root.handlers):
+        if getattr(existing, "_roadhazard_handler", False):
+            root.removeHandler(existing)
+    handler._roadhazard_handler = True  # type: ignore[attr-defined]
     root.addHandler(handler)
     root.setLevel(level)
 

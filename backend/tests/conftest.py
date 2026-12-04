@@ -12,10 +12,12 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import auth_rate_limiter
 from app.database.session import get_db
 from app.main import create_app
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+TEST_SECRET_KEY = "test-only-secret-key-with-at-least-32-chars"
 
 
 def _build_alembic_config(database_url: str) -> Config:
@@ -111,6 +113,14 @@ def db_session(test_engine: Engine) -> Generator[Session, None, None]:
         connection.close()
 
 
+@pytest.fixture(autouse=True)
+def reset_auth_rate_limiter() -> Generator[None, None, None]:
+    """Reset the in-memory auth rate limiter between tests."""
+    auth_rate_limiter.reset()
+    yield
+    auth_rate_limiter.reset()
+
+
 @pytest.fixture
 def app_settings(test_db_url: str) -> Settings:
     """Settings configured to target the test database."""
@@ -120,6 +130,7 @@ def app_settings(test_db_url: str) -> Settings:
         DEBUG=True,
         DATABASE_URL=test_db_url,
         TEST_DATABASE_URL=test_db_url,
+        SECRET_KEY=TEST_SECRET_KEY,
         CORS_ORIGINS=base.CORS_ORIGINS,
         LOG_LEVEL=base.LOG_LEVEL,
         _env_file=None,
@@ -138,6 +149,10 @@ def client(
         yield db_session
 
     app.dependency_overrides[get_db] = _override_get_db
-    with TestClient(app, raise_server_exceptions=False) as test_client:
+    with TestClient(
+        app,
+        base_url="https://testserver",
+        raise_server_exceptions=False,
+    ) as test_client:
         yield test_client
     app.dependency_overrides.clear()

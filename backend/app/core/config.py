@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import ValidationError, field_validator
+from pydantic import Field, ValidationError, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -21,6 +21,21 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     DATABASE_URL: str
     TEST_DATABASE_URL: str | None = None
+    SECRET_KEY: str
+    JWT_ALGORITHM: Literal["HS256"] = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=15, ge=1)
+    REFRESH_TOKEN_EXPIRE_DAYS: int = Field(default=7, ge=1)
+    PASSWORD_RESET_TOKEN_EXPIRE_MINUTES: int = Field(default=30, ge=1)
+    RATE_LIMIT_AUTH_PER_MINUTE: int = Field(default=5, ge=1)
+    FRONTEND_URL: str = "http://localhost:5173"
+
+    SMTP_HOST: str | None = None
+    SMTP_PORT: int = Field(default=587, ge=1, le=65535)
+    SMTP_USER: str | None = None
+    SMTP_PASSWORD: str | None = None
+    SMTP_FROM_EMAIL: str | None = None
+    SMTP_USE_TLS: bool = True
+
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",
@@ -59,6 +74,23 @@ class Settings(BaseSettings):
                 "TEST_DATABASE_URL must use a postgresql or postgresql+psycopg scheme."
             )
         return cleaned
+
+    @field_validator("SECRET_KEY")
+    @classmethod
+    def validate_secret_key(cls, value: str) -> str:
+        """Ensure SECRET_KEY is at least 32 characters long."""
+        cleaned = value.strip()
+        if len(cleaned) < 32:
+            raise ValueError("SECRET_KEY must be at least 32 characters long.")
+        return cleaned
+
+    @field_validator("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM_EMAIL", mode="before")
+    @classmethod
+    def empty_str_to_none(cls, value: Any) -> Any:
+        """Treat empty string SMTP values as None."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @field_validator("LOG_LEVEL", mode="before")
     @classmethod

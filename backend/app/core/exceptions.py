@@ -21,6 +21,7 @@ _STATUS_TO_CODE: dict[int, str] = {
     status.HTTP_405_METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
     status.HTTP_409_CONFLICT: "CONFLICT",
     status.HTTP_422_UNPROCESSABLE_CONTENT: "VALIDATION_ERROR",
+    status.HTTP_429_TOO_MANY_REQUESTS: "RATE_LIMIT_EXCEEDED",
     status.HTTP_503_SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
 }
 
@@ -94,6 +95,14 @@ class ServiceUnavailableError(AppError):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_code = "SERVICE_UNAVAILABLE"
     default_message = "Service temporarily unavailable."
+
+
+class RateLimitError(AppError):
+    """Raised when a caller exceeds an endpoint rate limit."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    default_code = "RATE_LIMIT_EXCEEDED"
+    default_message = "Too many requests. Please try again later."
 
 
 def _get_request_id(request: Request) -> str:
