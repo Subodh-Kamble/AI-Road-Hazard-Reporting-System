@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: str | None = None
     SMTP_USE_TLS: bool = True
 
+    UPLOAD_DIR: str = "./uploads"
+    MAX_IMAGE_MB: int = Field(default=8, ge=1)
+    MAX_IMAGE_PIXELS: int = Field(default=40_000_000, ge=1)
+
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",
@@ -99,6 +103,23 @@ class Settings(BaseSettings):
         if isinstance(value, str):
             return value.strip().upper()
         return value
+
+    @field_validator("UPLOAD_DIR")
+    @classmethod
+    def validate_upload_dir(cls, value: str) -> str:
+        """Ensure UPLOAD_DIR is non-empty."""
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("UPLOAD_DIR must not be empty.")
+        return cleaned
+
+    @property
+    def upload_dir_path(self) -> Path:
+        """Resolve UPLOAD_DIR relative to backend/ when not already absolute."""
+        path = Path(self.UPLOAD_DIR)
+        if not path.is_absolute():
+            path = BACKEND_DIR / path
+        return path.resolve()
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

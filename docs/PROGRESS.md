@@ -13,9 +13,12 @@
   - Self-service profile endpoints (`GET/PATCH /api/v1/users/me`, `POST /api/v1/users/me/password` revoking refresh tokens)
   - Admin user management (`/api/v1/users`, role/active/department/search filters, self & last-admin guards, soft delete), departments (`/api/v1/departments`), and hazard categories (`GET /api/v1/categories`, admin `PATCH /api/v1/categories/{id}`)
   - Standardized `{items, total, page, page_size}` pagination and transactional `audit_logs` without sensitive values
-- **B04 — Media Uploads and Hazard Reporting API**: `PLANNED`
-- **B05 — Duplicate Detection, Community Verification and Severity Scoring**: `PLANNED`
-- **B06 — Authority Assignment, Status Workflow and Notifications**: `PLANNED`
+- **B04 — Secure Image Storage**: `VERIFIED`
+  - `StorageBackend` interface (`save`, `open`, `delete`, `exists`) and `LocalStorageBackend` with strict path-traversal protection and atomic writes under `UPLOAD_DIR`
+  - `image_service` supporting JPEG/PNG/WebP by content decoding, chunked `MAX_IMAGE_MB` enforcement, `MAX_IMAGE_PIXELS` and `>= 320x320` checks, EXIF orientation transpose + full metadata stripping, server-generated `YYYY/MM/<uuid>.<ext>` keys, SHA-256 hashing, and rollback cleanup
+- **B05 — Hazard Reporting API**: `PLANNED`
+- **B06 — Duplicate Detection, Community Verification and Severity Scoring**: `PLANNED`
+- **B07 — Authority Assignment, Status Workflow and Notifications**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`

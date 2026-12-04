@@ -20,6 +20,8 @@ _STATUS_TO_CODE: dict[int, str] = {
     status.HTTP_404_NOT_FOUND: "NOT_FOUND",
     status.HTTP_405_METHOD_NOT_ALLOWED: "METHOD_NOT_ALLOWED",
     status.HTTP_409_CONFLICT: "CONFLICT",
+    status.HTTP_413_CONTENT_TOO_LARGE: "FILE_TOO_LARGE",
+    status.HTTP_415_UNSUPPORTED_MEDIA_TYPE: "UNSUPPORTED_TYPE",
     status.HTTP_422_UNPROCESSABLE_CONTENT: "VALIDATION_ERROR",
     status.HTTP_429_TOO_MANY_REQUESTS: "RATE_LIMIT_EXCEEDED",
     status.HTTP_503_SERVICE_UNAVAILABLE: "SERVICE_UNAVAILABLE",
@@ -103,6 +105,43 @@ class RateLimitError(AppError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     default_code = "RATE_LIMIT_EXCEEDED"
     default_message = "Too many requests. Please try again later."
+
+
+class FileTooLargeError(AppError):
+    """Raised when an uploaded file exceeds the maximum allowed byte limit."""
+
+    status_code = status.HTTP_413_CONTENT_TOO_LARGE
+    default_code = "FILE_TOO_LARGE"
+    default_message = "Uploaded file exceeds maximum allowed size."
+
+
+class UnsupportedMediaTypeError(AppError):
+    """Raised when an uploaded file's decoded content type is not supported."""
+
+    status_code = status.HTTP_415_UNSUPPORTED_MEDIA_TYPE
+    default_code = "UNSUPPORTED_TYPE"
+    default_message = "Unsupported image format. Only JPEG, PNG, and WebP are accepted."
+
+
+class InvalidImageError(ValidationError):
+    """Raised when an uploaded image is empty, corrupt, animated, or exceeds pixel limits."""
+
+    default_code = "INVALID_IMAGE"
+    default_message = "Invalid image file."
+
+
+class ImageTooSmallError(ValidationError):
+    """Raised when an uploaded image does not meet minimum dimensions."""
+
+    default_code = "IMAGE_TOO_SMALL"
+    default_message = "Image dimensions must be at least 320x320 pixels."
+
+
+class InvalidStorageKeyError(ValidationError, ValueError):
+    """Raised when a storage key fails path-traversal or format validation."""
+
+    default_code = "INVALID_STORAGE_KEY"
+    default_message = "Invalid storage key."
 
 
 def _get_request_id(request: Request) -> str:
