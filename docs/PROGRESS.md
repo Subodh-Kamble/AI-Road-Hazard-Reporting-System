@@ -25,7 +25,11 @@
   - Background analysis pipeline via FastAPI `BackgroundTasks` with isolated DB sessions, `match`/`mismatch`/`uncertain`/`unavailable` verdicts, ordered `post_analysis_hooks`, and `python -m app.cli reprocess`
   - Visibility-enforced `GET /api/v1/reports/{id}/analysis` and admin `POST /api/v1/reports/{id}/analysis/rerun` (`202 Accepted`)
 - **B07 — Duplicate Detection, Community Verification and Severity Scoring**: `PLANNED`
-- **B08 — Authority Assignment, Status Workflow and Notifications**: `PLANNED`
+- **B08 — Geospatial and Map APIs**: `VERIFIED`
+  - PostGIS `ST_DWithin` / `ST_Distance` nearby search (`GET /api/v1/geo/nearby`, default `1000m`, max `10000m`, nearest-first paginated `NearbyReportOut`)
+  - Spatial-index-backed (`ix_hazard_reports_location`) bounding-box map endpoint (`GET /api/v1/geo/map`, lightweight `MapMarkerOut` capped at 500 with `truncated` flag)
+  - Role-based geospatial visibility (citizen non-deleted/non-rejected without reporter identity, assigned authority scope, admin full non-deleted visibility) and admin `PATCH /api/v1/reports/{id}/location-risk` (`0..1`) with atomic audit log
+- **B09 — Authority Assignment, Status Workflow and Notifications**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`
