@@ -8,8 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.api.v1.deps import get_background_session_factory
 from app.core.config import Settings
 from app.core.security import create_access_token, hash_password
 from app.database.session import get_db
@@ -69,6 +70,13 @@ def _report_client(
     )
     app = create_app(settings=cfg)
     app.dependency_overrides[get_db] = lambda: db_session
+    app.dependency_overrides[get_background_session_factory] = lambda: sessionmaker(
+        bind=db_session.get_bind(),
+        autocommit=False,
+        autoflush=False,
+        expire_on_commit=False,
+        join_transaction_mode="create_savepoint",
+    )
     return TestClient(app, base_url="https://testserver", raise_server_exceptions=False), cfg
 
 

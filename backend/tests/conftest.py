@@ -11,6 +11,7 @@ from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.api.v1.deps import get_background_session_factory
 from app.core.config import Settings, get_settings
 from app.core.rate_limit import auth_rate_limiter
 from app.database.session import get_db
@@ -148,7 +149,17 @@ def client(
     def _override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
+    def _override_bg_factory() -> sessionmaker[Session]:
+        return sessionmaker(
+            bind=db_session.get_bind(),
+            autocommit=False,
+            autoflush=False,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        )
+
     app.dependency_overrides[get_db] = _override_get_db
+    app.dependency_overrides[get_background_session_factory] = _override_bg_factory
     with TestClient(
         app,
         base_url="https://testserver",

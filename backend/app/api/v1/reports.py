@@ -1,14 +1,20 @@
 """Hazard reporting endpoints (submission, retrieval, editing, history, image streaming)."""
 
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import BinaryIO, Literal
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, UploadFile, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
-from app.api.v1.deps import get_current_user, require_roles
+from app.ai.base import HazardDetector
+from app.api.v1.deps import (
+    get_background_session_factory,
+    get_current_user,
+    get_detector_dep,
+    require_roles,
+)
 from app.core.config import Settings, get_settings
 from app.database.session import get_db
 from app.models.auth import User
@@ -18,6 +24,7 @@ from app.schemas.report import (
     ReportStatusHistoryOut,
     ReportUpdateRequest,
 )
+from app.services.analysis_service import run_report_analysis_task
 from app.services.report_service import (
     create_report,
     delete_own_report,
@@ -52,6 +59,7 @@ def _stream_and_close(handle: BinaryIO) -> Iterator[bytes]:
     summary="Submit a road hazard report with 1-3 photos (citizen only)",
 )
 def submit_report(
+    background_tasks: BackgroundTasks,
     category_id: int = Form(...),
     description: str = Form(...),
     latitude: float = Form(...),
@@ -63,9 +71,11 @@ def submit_report(
     current_user: User = Depends(require_roles("citizen")),
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    detector: HazardDetector = Depends(get_detector_dep),
+    session_factory: Callable[[], Session] = Depends(get_background_session_factory),
 ) -> ReportOut:
-    """Create a hazard report, store validated images, and log initial submitted history."""
-    return create_report(
+    """Create a hazard report, store validated images, and schedule background AI analysis."""
+    report_out = create_report(
         db,
         current_user=current_user,
         category_id=category_id,
@@ -78,6 +88,14 @@ def submit_report(
         images=images,
         settings=settings,
     )
+    background_tasks.add_task(
+        run_report_analysis_task,
+        report_out.id,
+        session_factory=session_factory,
+        detector=detector,
+        settings=settings,
+    )
+    return report_out
 
 
 @router.get(

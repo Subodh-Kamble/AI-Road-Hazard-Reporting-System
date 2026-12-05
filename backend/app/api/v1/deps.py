@@ -8,10 +8,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.ai.base import HazardDetector
+from app.ai.factory import get_detector
 from app.core.config import Settings, get_settings
 from app.core.exceptions import ForbiddenError, UnauthorizedError
 from app.core.security import decode_access_token
-from app.database.session import get_db
+from app.database.session import get_db, get_session_factory
 from app.models.auth import User
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -59,3 +61,13 @@ def require_roles(*allowed_roles: str) -> Callable[[User], User]:
         return current_user
 
     return _role_guard
+
+
+def get_detector_dep(settings: Settings = Depends(get_settings)) -> HazardDetector:
+    """Resolve the configured HazardDetector implementation."""
+    return get_detector(settings)
+
+
+def get_background_session_factory() -> Callable[[], Session]:
+    """Provide a session factory for FastAPI background tasks."""
+    return get_session_factory()

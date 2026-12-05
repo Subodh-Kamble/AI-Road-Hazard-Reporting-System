@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     MAX_IMAGE_PIXELS: int = Field(default=40_000_000, ge=1)
     REPORT_SUBMISSIONS_PER_24H: int = Field(default=10, ge=1)
 
+    AI_DETECTOR: str = "none"
+    AI_CONFIDENCE_THRESHOLD: float = Field(default=0.40, ge=0.0, le=1.0)
+    AI_BLUR_LAPLACIAN_THRESHOLD: float = Field(default=100.0, ge=0.0)
+    AI_DARK_MEAN_THRESHOLD: float = Field(default=40.0, ge=0.0, le=255.0)
+    AI_BRIGHT_MEAN_THRESHOLD: float = Field(default=220.0, ge=0.0, le=255.0)
+    AI_REPROCESS_STALE_MINUTES: int = Field(default=10, ge=1)
+
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",

@@ -11,3 +11,5 @@ PyJWT==2.15.1
 email-validator==2.4.0
 Pillow==13.0.0
 python-multipart==0.0.34
+opencv-python-headless==5.1.0.95
+numpy==2.5.5

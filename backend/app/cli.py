@@ -6,6 +6,7 @@ import sys
 
 from app.core.exceptions import AppError
 from app.database.session import get_session_factory
+from app.services.analysis_service import reprocess_stale_pending_analyses
 from app.services.auth_service import create_admin_user
 
 
@@ -36,6 +37,14 @@ def _run_create_admin(name: str | None, email: str | None) -> int:
     return 0
 
 
+def _run_reprocess(older_than_minutes: int | None) -> int:
+    """Reconcile stale pending AI analyses older than the configured threshold."""
+    with get_session_factory()() as db:
+        count = reprocess_stale_pending_analyses(db, older_than_minutes=older_than_minutes)
+    print(f"Reprocessed {count} stale pending analyses.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for `python -m app.cli`."""
     parser = argparse.ArgumentParser(prog="app.cli", description="Backend management CLI")
@@ -48,9 +57,22 @@ def main(argv: list[str] | None = None) -> int:
     create_admin_parser.add_argument("--name", default=None, help="Admin full name")
     create_admin_parser.add_argument("--email", default=None, help="Admin email address")
 
+    reprocess_parser = subparsers.add_parser(
+        "reprocess",
+        help="Reconcile stale pending AI analyses older than threshold minutes",
+    )
+    reprocess_parser.add_argument(
+        "--older-than-minutes",
+        type=int,
+        default=None,
+        help="Minimum age in minutes for pending analyses to reprocess (default: 10)",
+    )
+
     args = parser.parse_args(argv)
     if args.command == "create-admin":
         return _run_create_admin(args.name, args.email)
+    if args.command == "reprocess":
+        return _run_reprocess(args.older_than_minutes)
     return 1
 
 
