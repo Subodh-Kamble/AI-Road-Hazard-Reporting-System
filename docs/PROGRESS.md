@@ -36,7 +36,11 @@
   - Nearby citizen eligibility (`GET /api/v1/verifications/eligible`), immutable `confirm`/`dispute` voting (`POST /api/v1/reports/{id}/verifications`), and aggregate summary (`GET /api/v1/reports/{id}/verifications`)
   - Configurable eligibility & abuse controls (`submitted`/`under_review`/`verified`, not own/deleted/duplicate, `200 m` server-side PostGIS distance without storing voter coordinates, `10 min` min account age, `20/24h` cap, `409 ALREADY_VOTED` unique-constraint guard)
   - Laplace confidence `(confirms+1)/(confirms+disputes+2)`, voter identity privacy for non-admins, `post_verification_hooks` priority hook list, and README browser-GPS spoofing disclosure
-- **B10 — Severity Scoring, Authority Assignment and Notifications**: `PLANNED`
+- **B10 — Severity and Priority**: `VERIFIED`
+  - Configurable `backend/app/core/priority_rules.yaml` (`rules_version: 1.0.0`, weights `0.35/0.20/0.15/0.20/0.10`, bands `75/55/35`) validated strictly at application startup
+  - Explainable `severity_service` computing score from category `base_risk`, `location_risk`, AI confidence (with automatic rescaling when unavailable or unsupported), B09 community confidence, and age (frozen at resolution/rejection), inserting `severity_records` only on score/version changes
+  - Automatic recalculation on analysis, vote, location-risk, category change, and reopen, plus `python -m app.cli recalc-priority`, visibility-enforced `GET /api/v1/reports/{id}/priority`, and audited admin manual severity overrides (`POST`/`DELETE /api/v1/reports/{id}/priority/override`)
+- **B11 — Authority Assignment and Notifications**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`

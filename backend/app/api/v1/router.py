@@ -9,6 +9,7 @@ from app.api.v1.departments import router as departments_router
 from app.api.v1.duplicates import duplicates_router, report_duplicates_router
 from app.api.v1.geo import geo_router, report_location_router
 from app.api.v1.health import router as health_router
+from app.api.v1.priority import router as priority_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.users import router as users_router
 from app.api.v1.verifications import report_verifications_router, verifications_router
@@ -26,4 +27,5 @@ api_v1_router.include_router(reports_router)
 api_v1_router.include_router(report_location_router)
 api_v1_router.include_router(report_duplicates_router)
 api_v1_router.include_router(report_verifications_router)
+api_v1_router.include_router(priority_router)
 api_v1_router.include_router(analysis_router)

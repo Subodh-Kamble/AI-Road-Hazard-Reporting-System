@@ -156,4 +156,16 @@ def transition(
     else:
         resolved_db.flush()
 
+    if is_reopen or to in ("resolved", "rejected"):
+        from app.services.severity_service import recalculate_priority
+
+        recalculate_priority(
+            resolved_db,
+            locked_report.id,
+            commit=commit,
+            now=entry_ts,
+        )
+        if commit:
+            resolved_db.refresh(locked_report)
+
     return locked_report

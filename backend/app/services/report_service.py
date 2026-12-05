@@ -404,6 +404,7 @@ def update_own_report(
         )
 
     fields = payload.model_fields_set
+    category_changed = False
     if "description" in fields:
         if payload.description is None:
             raise ValidationError("description cannot be null.")
@@ -412,11 +413,17 @@ def update_own_report(
         if payload.category_id is None:
             raise ValidationError("category_id cannot be null.")
         _validate_active_category(db, payload.category_id)
+        if report.category_id != payload.category_id:
+            category_changed = True
         report.category_id = payload.category_id
     if "address_text" in fields:
         report.address_text = payload.address_text
 
     db.commit()
+    if category_changed:
+        from app.services.severity_service import recalculate_priority
+
+        recalculate_priority(db, report.id, commit=True)
     updated, lat, lon = _fetch_report_with_coords(db, report.id)
     primary_map = _fetch_primary_statuses(db, [updated])
     return _to_report_out(

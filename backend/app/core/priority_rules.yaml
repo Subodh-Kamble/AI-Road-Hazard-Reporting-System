@@ -1,0 +1,12 @@
+rules_version: "1.0.0"
+age_max_days: 30
+weights:
+  category: 0.35
+  location_risk: 0.20
+  ai: 0.15
+  community: 0.20
+  age: 0.10
+bands:
+  critical: 75.0
+  high: 55.0
+  medium: 35.0

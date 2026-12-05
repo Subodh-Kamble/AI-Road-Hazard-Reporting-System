@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     VERIFICATION_MIN_ACCOUNT_AGE_MINUTES: int = Field(default=10, ge=0)
     VERIFICATION_MAX_VOTES_PER_24H: int = Field(default=20, ge=1)
 
+    PRIORITY_RULES_PATH: str | None = None
+
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",

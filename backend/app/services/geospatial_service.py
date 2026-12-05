@@ -351,6 +351,10 @@ def update_report_location_risk(
         },
     )
     db.commit()
+
+    from app.services.severity_service import recalculate_priority
+
+    recalculate_priority(db, report.id, commit=True)
     db.refresh(report)
 
     return LocationRiskOut(

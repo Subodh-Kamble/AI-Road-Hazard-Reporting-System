@@ -9,6 +9,7 @@ from app.database.session import get_session_factory
 from app.services.analysis_service import reprocess_stale_pending_analyses
 from app.services.auth_service import create_admin_user
 from app.services.duplicate_service import backfill_missing_phashes
+from app.services.severity_service import recalculate_all_priorities
 
 
 def _run_create_admin(name: str | None, email: str | None) -> int:
@@ -54,6 +55,14 @@ def _run_backfill_phash() -> int:
     return 0
 
 
+def _run_recalc_priority() -> int:
+    """Recalculate priority scores across all active unresolved hazard reports."""
+    with get_session_factory()() as db:
+        processed, inserted = recalculate_all_priorities(db)
+    print(f"Recalculated priority for {processed} active reports ({inserted} records inserted).")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for `python -m app.cli`."""
     parser = argparse.ArgumentParser(prog="app.cli", description="Backend management CLI")
@@ -80,6 +89,10 @@ def main(argv: list[str] | None = None) -> int:
         "backfill-phash",
         help="Compute 64-bit perceptual hashes for report images missing phash",
     )
+    subparsers.add_parser(
+        "recalc-priority",
+        help="Recalculate priority scores and severity for all active unresolved reports",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "create-admin":
@@ -88,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_reprocess(args.older_than_minutes)
     if args.command == "backfill-phash":
         return _run_backfill_phash()
+    if args.command == "recalc-priority":
+        return _run_recalc_priority()
     return 1
 
 
