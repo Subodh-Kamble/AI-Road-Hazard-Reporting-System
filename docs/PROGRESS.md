@@ -32,7 +32,11 @@
   - PostGIS `ST_DWithin` / `ST_Distance` nearby search (`GET /api/v1/geo/nearby`, default `1000m`, max `10000m`, nearest-first paginated `NearbyReportOut`)
   - Spatial-index-backed (`ix_hazard_reports_location`) bounding-box map endpoint (`GET /api/v1/geo/map`, lightweight `MapMarkerOut` capped at 500 with `truncated` flag)
   - Role-based geospatial visibility (citizen non-deleted/non-rejected without reporter identity, assigned authority scope, admin full non-deleted visibility) and admin `PATCH /api/v1/reports/{id}/location-risk` (`0..1`) with atomic audit log
-- **B09 — Community Verification, Severity Scoring, Authority Assignment and Notifications**: `PLANNED`
+- **B09 — Community Verification**: `VERIFIED`
+  - Nearby citizen eligibility (`GET /api/v1/verifications/eligible`), immutable `confirm`/`dispute` voting (`POST /api/v1/reports/{id}/verifications`), and aggregate summary (`GET /api/v1/reports/{id}/verifications`)
+  - Configurable eligibility & abuse controls (`submitted`/`under_review`/`verified`, not own/deleted/duplicate, `200 m` server-side PostGIS distance without storing voter coordinates, `10 min` min account age, `20/24h` cap, `409 ALREADY_VOTED` unique-constraint guard)
+  - Laplace confidence `(confirms+1)/(confirms+disputes+2)`, voter identity privacy for non-admins, `post_verification_hooks` priority hook list, and README browser-GPS spoofing disclosure
+- **B10 — Severity Scoring, Authority Assignment and Notifications**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`

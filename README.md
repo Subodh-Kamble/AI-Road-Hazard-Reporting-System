@@ -86,6 +86,7 @@ The platform aims to make road hazard reporting more intelligent, transparent, e
 - Dispute incorrect reports.
 - Prevent repeated verification.
 - Calculate community verification confidence.
+- *Security note: Browser/client GPS coordinates are self-reported by the user agent and can be spoofed; server-side distance checks do not persist raw voter coordinates and are paired with account-age, duplicate-vote, and 24-hour rate limits as abuse controls.*
 
 ### 6. Hazard Severity and Priority
 - Critical, High, Medium and Low classifications.

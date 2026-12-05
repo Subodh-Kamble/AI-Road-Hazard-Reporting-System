@@ -56,6 +56,15 @@ class Settings(BaseSettings):
     DUPLICATE_WEIGHT_CATEGORY: float = Field(default=0.15, ge=0.0, le=1.0)
     DUPLICATE_WEIGHT_TIME: float = Field(default=0.10, ge=0.0, le=1.0)
 
+    VERIFICATION_ELIGIBLE_STATUSES: Annotated[list[str], NoDecode] = [
+        "submitted",
+        "under_review",
+        "verified",
+    ]
+    VERIFICATION_RADIUS_M: float = Field(default=200.0, gt=0.0)
+    VERIFICATION_MIN_ACCOUNT_AGE_MINUTES: int = Field(default=10, ge=0)
+    VERIFICATION_MAX_VOTES_PER_24H: int = Field(default=20, ge=1)
+
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",
@@ -164,6 +173,33 @@ class Settings(BaseSettings):
                 "Wildcard '*' is not allowed in CORS_ORIGINS when credentials are enabled."
             )
         return origins
+
+    @field_validator("VERIFICATION_ELIGIBLE_STATUSES", mode="before")
+    @classmethod
+    def parse_eligible_statuses(cls, value: Any) -> list[str]:
+        """Parse comma-separated or list statuses allowed for community verification."""
+        if isinstance(value, str):
+            raw = value.strip()
+            if not raw:
+                return []
+            if raw.startswith("["):
+                import json
+
+                parsed = json.loads(raw)
+                if not isinstance(parsed, list):
+                    raise ValueError("VERIFICATION_ELIGIBLE_STATUSES JSON value must be a list.")
+                items = [str(item).strip().lower() for item in parsed if str(item).strip()]
+            else:
+                items = [item.strip().lower() for item in raw.split(",") if item.strip()]
+        elif isinstance(value, list):
+            items = [str(item).strip().lower() for item in value if str(item).strip()]
+        else:
+            raise ValueError(
+                "VERIFICATION_ELIGIBLE_STATUSES must be a list or comma-separated string."
+            )
+        if not items:
+            raise ValueError("VERIFICATION_ELIGIBLE_STATUSES must not be empty.")
+        return items
 
 
 @lru_cache
