@@ -24,12 +24,15 @@
   - `HazardDetector` contract (`Detection`, `DetectionResult`, `DetectorUnavailable`), honest `NullDetector`, factory (`AI_DETECTOR=none`), and OpenCV/NumPy image preprocessing + quality checks (`is_blurry`, `is_too_dark`, `is_too_bright`)
   - Background analysis pipeline via FastAPI `BackgroundTasks` with isolated DB sessions, `match`/`mismatch`/`uncertain`/`unavailable` verdicts, ordered `post_analysis_hooks`, and `python -m app.cli reprocess`
   - Visibility-enforced `GET /api/v1/reports/{id}/analysis` and admin `POST /api/v1/reports/{id}/analysis/rerun` (`202 Accepted`)
-- **B07 — Duplicate Detection, Community Verification and Severity Scoring**: `PLANNED`
+- **B07 — Duplicate Report Detection**: `VERIFIED`
+  - 64-bit `imagehash.phash` calculation on upload + `python -m app.cli backfill-phash`, `duplicate_matches.factors` migration (`0003`)
+  - Configurable weighted candidate scoring (`50m`, `90d`, `0.40 distance + 0.35 image + 0.15 category + 0.10 time`, rescaled when `image_score` missing, `exact_copy` SHA-256 flag, threshold `0.75`) via idempotent `post_analysis` hook
+  - Admin review APIs (`GET /api/v1/duplicates`, `GET /api/v1/reports/{id}/duplicates`, `POST /api/v1/duplicates/{id}/decision`, `DELETE /api/v1/reports/{id}/duplicate-link`) with earliest-primary linking, chain/cycle prevention, assignment blocking, primary status visibility, and audit logging
 - **B08 — Geospatial and Map APIs**: `VERIFIED`
   - PostGIS `ST_DWithin` / `ST_Distance` nearby search (`GET /api/v1/geo/nearby`, default `1000m`, max `10000m`, nearest-first paginated `NearbyReportOut`)
   - Spatial-index-backed (`ix_hazard_reports_location`) bounding-box map endpoint (`GET /api/v1/geo/map`, lightweight `MapMarkerOut` capped at 500 with `truncated` flag)
   - Role-based geospatial visibility (citizen non-deleted/non-rejected without reporter identity, assigned authority scope, admin full non-deleted visibility) and admin `PATCH /api/v1/reports/{id}/location-risk` (`0..1`) with atomic audit log
-- **B09 — Authority Assignment, Status Workflow and Notifications**: `PLANNED`
+- **B09 — Community Verification, Severity Scoring, Authority Assignment and Notifications**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`

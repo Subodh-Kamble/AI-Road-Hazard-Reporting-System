@@ -353,3 +353,13 @@ def reprocess_stale_pending_analyses(
         _run_post_analysis_hooks(db, report)
 
     return len(rows)
+
+
+def _register_default_post_analysis_hooks() -> None:
+    """Register default post-analysis hooks on module initialization."""
+    from app.services.duplicate_service import detect_duplicates_hook
+
+    register_post_analysis_hook(detect_duplicates_hook)
+
+
+_register_default_post_analysis_hooks()

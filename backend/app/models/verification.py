@@ -55,6 +55,7 @@ class DuplicateMatch(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     image_score: Mapped[Decimal | None] = mapped_column(Numeric(5, 4), nullable=True)
     distance_m: Mapped[float] = mapped_column(Float, nullable=False)
     total_score: Mapped[Decimal] = mapped_column(Numeric(5, 4), nullable=False)
+    factors: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     decision: Mapped[str] = mapped_column(
         String(20),
         server_default=text("'pending'"),

@@ -8,6 +8,7 @@ from app.core.exceptions import AppError
 from app.database.session import get_session_factory
 from app.services.analysis_service import reprocess_stale_pending_analyses
 from app.services.auth_service import create_admin_user
+from app.services.duplicate_service import backfill_missing_phashes
 
 
 def _run_create_admin(name: str | None, email: str | None) -> int:
@@ -45,6 +46,14 @@ def _run_reprocess(older_than_minutes: int | None) -> int:
     return 0
 
 
+def _run_backfill_phash() -> int:
+    """Compute and store 64-bit pHash for report_images where phash is NULL."""
+    with get_session_factory()() as db:
+        count = backfill_missing_phashes(db)
+    print(f"Backfilled pHash for {count} report images.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for `python -m app.cli`."""
     parser = argparse.ArgumentParser(prog="app.cli", description="Backend management CLI")
@@ -67,12 +76,18 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Minimum age in minutes for pending analyses to reprocess (default: 10)",
     )
+    subparsers.add_parser(
+        "backfill-phash",
+        help="Compute 64-bit perceptual hashes for report images missing phash",
+    )
 
     args = parser.parse_args(argv)
     if args.command == "create-admin":
         return _run_create_admin(args.name, args.email)
     if args.command == "reprocess":
         return _run_reprocess(args.older_than_minutes)
+    if args.command == "backfill-phash":
+        return _run_backfill_phash()
     return 1
 
 

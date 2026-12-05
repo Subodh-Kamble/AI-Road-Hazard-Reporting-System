@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, object_session
 
 from app.core.exceptions import (
+    ConflictError,
     ForbiddenError,
     InvalidTransitionError,
     NotFoundError,
@@ -101,6 +102,12 @@ def transition(
     if required_actor is None:
         raise InvalidTransitionError(
             f"Cannot transition report from '{previous_status}' to '{to}'."
+        )
+
+    if to == "assigned" and locked_report.duplicate_of_id is not None:
+        raise ConflictError(
+            "Linked duplicate reports cannot be assigned to an authority.",
+            code="DUPLICATE_ASSIGNMENT_BLOCKED",
         )
 
     if required_actor == "admin" and (actor.role is None or actor.role.name != "admin"):

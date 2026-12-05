@@ -73,11 +73,12 @@ The platform aims to make road hazard reporting more intelligent, transparent, e
 - Structured AI detection results.
 
 ### 4. Duplicate Report Detection
-- Perceptual image hashing.
-- Image similarity comparison.
+- Perceptual image hashing (64-bit pHash).
+- Image similarity comparison (with exact SHA-256 copy flagging).
 - GPS-based geographical proximity.
 - Potential duplicate identification.
 - Duplicate review and linking.
+- *Note: Default duplicate-scoring thresholds and weights (`50 m` radius, `90` days, `0.40 / 0.35 / 0.15 / 0.10`, threshold `0.75`) are untuned baseline values pending field dataset evaluation.*
 
 ### 5. Community-Based Verification
 - View nearby reported hazards.

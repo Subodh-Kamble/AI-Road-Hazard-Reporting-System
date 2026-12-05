@@ -92,6 +92,23 @@ def _assert_can_view_report(db: Session, report: HazardReport, viewer: User) -> 
     return False
 
 
+def _fetch_primary_statuses(
+    db: Session,
+    reports: list[HazardReport],
+) -> dict[uuid.UUID, str]:
+    """Load current status of primary reports referenced by duplicate_of_id."""
+    primary_ids = {r.duplicate_of_id for r in reports if r.duplicate_of_id is not None}
+    if not primary_ids:
+        return {}
+    rows = db.execute(
+        select(HazardReport.id, HazardReport.status).where(
+            HazardReport.id.in_(primary_ids),
+            HazardReport.deleted_at.is_(None),
+        )
+    ).all()
+    return {row.id: row.status for row in rows}
+
+
 def _to_report_out(
     report: HazardReport,
     *,
@@ -99,6 +116,7 @@ def _to_report_out(
     longitude: float,
     viewer_id: uuid.UUID,
     api_prefix: str = "/api/v1",
+    primary_status: str | None = None,
 ) -> ReportOut:
     sorted_images = sorted(report.images, key=lambda img: (img.created_at, img.id))
     return ReportOut(
@@ -113,6 +131,7 @@ def _to_report_out(
         severity=report.severity,
         priority_score=report.priority_score,
         duplicate_of_id=report.duplicate_of_id,
+        primary_status=primary_status,
         images=[
             ReportImageOut(
                 id=img.id,
@@ -240,6 +259,7 @@ def create_report(
                     width=meta.width,
                     height=meta.height,
                     sha256=meta.sha256,
+                    phash=meta.phash,
                 )
             )
 
@@ -261,12 +281,16 @@ def create_report(
         raise
 
     created, lat, lon = _fetch_report_with_coords(db, report.id)
+    primary_map = _fetch_primary_statuses(db, [created])
     return _to_report_out(
         created,
         latitude=lat,
         longitude=lon,
         viewer_id=current_user.id,
         api_prefix=resolved_settings.API_V1_PREFIX,
+        primary_status=(
+            primary_map.get(created.duplicate_of_id) if created.duplicate_of_id else None
+        ),
     )
 
 
@@ -307,6 +331,7 @@ def list_my_reports(
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).unique().all()
+    primary_map = _fetch_primary_statuses(db, [report for report, _, _ in rows])
 
     return PaginatedResponse(
         items=[
@@ -316,6 +341,9 @@ def list_my_reports(
                 longitude=float(lon),
                 viewer_id=current_user.id,
                 api_prefix=api_prefix,
+                primary_status=(
+                    primary_map.get(report.duplicate_of_id) if report.duplicate_of_id else None
+                ),
             )
             for report, lat, lon in rows
         ],
@@ -335,12 +363,16 @@ def get_report(
     """Fetch a single hazard report subject to role and status visibility rules."""
     report, lat, lon = _fetch_report_with_coords(db, report_id)
     _assert_can_view_report(db, report, viewer)
+    primary_map = _fetch_primary_statuses(db, [report])
     return _to_report_out(
         report,
         latitude=lat,
         longitude=lon,
         viewer_id=viewer.id,
         api_prefix=api_prefix,
+        primary_status=(
+            primary_map.get(report.duplicate_of_id) if report.duplicate_of_id else None
+        ),
     )
 
 
@@ -386,12 +418,16 @@ def update_own_report(
 
     db.commit()
     updated, lat, lon = _fetch_report_with_coords(db, report.id)
+    primary_map = _fetch_primary_statuses(db, [updated])
     return _to_report_out(
         updated,
         latitude=lat,
         longitude=lon,
         viewer_id=current_user.id,
         api_prefix=api_prefix,
+        primary_status=(
+            primary_map.get(updated.duplicate_of_id) if updated.duplicate_of_id else None
+        ),
     )
 
 

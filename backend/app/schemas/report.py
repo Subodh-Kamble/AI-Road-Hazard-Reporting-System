@@ -40,6 +40,7 @@ class ReportOut(BaseModel):
     severity: str | None = None
     priority_score: Decimal | None = None
     duplicate_of_id: uuid.UUID | None = None
+    primary_status: str | None = None
     images: list[ReportImageOut]
     created_at: datetime
     updated_at: datetime

@@ -59,3 +59,4 @@ B.E. Computer Engineering Final-Year Project — Modular Monolith Backend (Pytho
 - **API prefix**: `/api/v1`
 - **Layout**: `backend/app/core/` (config, logging, error envelope), `backend/app/database/` (base, session), `backend/app/models/` (17 SQLAlchemy 2 models), `backend/app/schemas/`, `backend/app/services/`, `backend/app/api/v1/`.
 - **Database**: PostgreSQL 17 + PostGIS 3.5 (`postgis/postgis:17-3.5`) on `127.0.0.1:5432`.
+- **Duplicate detection note**: Default duplicate-scoring parameters (`DUPLICATE_RADIUS_M=50.0`, `DUPLICATE_WINDOW_DAYS=90`, `DUPLICATE_THRESHOLD=0.75`, and weights `0.40 / 0.35 / 0.15 / 0.10`) are **untuned** baseline settings and should be calibrated against field reports before production tuning.

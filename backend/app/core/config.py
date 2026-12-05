@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     AI_BRIGHT_MEAN_THRESHOLD: float = Field(default=220.0, ge=0.0, le=255.0)
     AI_REPROCESS_STALE_MINUTES: int = Field(default=10, ge=1)
 
+    DUPLICATE_RADIUS_M: float = Field(default=50.0, gt=0.0)
+    DUPLICATE_WINDOW_DAYS: int = Field(default=90, ge=1)
+    DUPLICATE_THRESHOLD: float = Field(default=0.75, ge=0.0, le=1.0)
+    DUPLICATE_WEIGHT_DISTANCE: float = Field(default=0.40, ge=0.0, le=1.0)
+    DUPLICATE_WEIGHT_IMAGE: float = Field(default=0.35, ge=0.0, le=1.0)
+    DUPLICATE_WEIGHT_CATEGORY: float = Field(default=0.15, ge=0.0, le=1.0)
+    DUPLICATE_WEIGHT_TIME: float = Field(default=0.10, ge=0.0, le=1.0)
+
     CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",

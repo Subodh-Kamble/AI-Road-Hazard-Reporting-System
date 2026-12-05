@@ -14,6 +14,7 @@ from typing import BinaryIO
 from fastapi import UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from app.ai.similarity import compute_phash
 from app.core.config import Settings, get_settings
 from app.core.exceptions import (
     FileTooLargeError,
@@ -46,6 +47,7 @@ class StoredImageMetadata:
     width: int
     height: int
     sha256: str
+    phash: str | None = None
 
 
 def _looks_like_supported_magic(header: bytes) -> bool:
@@ -171,6 +173,7 @@ def process_and_store_image_stream(
     now = datetime.now(UTC)
     storage_key = f"{now:%Y/%m}/{uuid.uuid4()}.{ext}"
     sha256 = hashlib.sha256(clean_bytes).hexdigest()
+    phash = compute_phash(clean_bytes)
 
     resolved_storage.save(storage_key, clean_bytes)
     return StoredImageMetadata(
@@ -180,6 +183,7 @@ def process_and_store_image_stream(
         width=width,
         height=height,
         sha256=sha256,
+        phash=phash,
     )
 
 
