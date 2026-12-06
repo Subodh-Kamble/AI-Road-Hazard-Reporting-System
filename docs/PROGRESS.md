@@ -40,7 +40,11 @@
   - Configurable `backend/app/core/priority_rules.yaml` (`rules_version: 1.0.0`, weights `0.35/0.20/0.15/0.20/0.10`, bands `75/55/35`) validated strictly at application startup
   - Explainable `severity_service` computing score from category `base_risk`, `location_risk`, AI confidence (with automatic rescaling when unavailable or unsupported), B09 community confidence, and age (frozen at resolution/rejection), inserting `severity_records` only on score/version changes
   - Automatic recalculation on analysis, vote, location-risk, category change, and reopen, plus `python -m app.cli recalc-priority`, visibility-enforced `GET /api/v1/reports/{id}/priority`, and audited admin manual severity overrides (`POST`/`DELETE /api/v1/reports/{id}/priority/override`)
-- **B11 — Authority Assignment and Notifications**: `PLANNED`
+- **B11 — Admin and Authority Management**: `VERIFIED`
+  - Admin work queue & unified case inspection (`GET /api/v1/admin/reports` with status/severity/category/department/date/search/has_pending_duplicate/priority|created sort; `GET /api/v1/admin/reports/{id}` aggregating report, reporter, analysis, duplicates, votes, priority, assignments, history)
+  - Audited admin status transitions (`POST /api/v1/reports/{id}/status` via `status_service`), category corrections (`PATCH /api/v1/reports/{id}/category` recalculating priority), atomic assignment/reassignment with row locking & historical retention (`POST /api/v1/reports/{id}/assignments`, linked-duplicate block, active same-department assignee check), and unassign (`DELETE /api/v1/assignments/{id}`)
+  - Scoped authority workflow (`GET /api/v1/authority/reports`, `GET /api/v1/authority/reports/{id}`, `POST /api/v1/authority/reports/{id}/start`, `POST /api/v1/authority/reports/{id}/resolve` with mandatory `resolution_notes >= 10`) completing `submitted -> resolved` end-to-end through the API
+- **B12 — Notifications and Analytics**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`
