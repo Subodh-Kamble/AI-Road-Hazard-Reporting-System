@@ -52,6 +52,10 @@
   - SQL-aggregated admin analytics (`/api/v1/analytics/{overview,categories,severity,trends,locations,resolution,authorities}`) and authority-scoped `/api/v1/analytics/my-department` with shared `from`, `to`, `category`, and `department` filters
   - `Asia/Kolkata` date/period grouping with zero-filled empty week/month buckets, `pending = submitted + under_review`, soft-delete exclusion, separate `linked_duplicates` counting, and `null` averages when no resolved data exists
   - PostGIS `EPSG:3857` grid snapping (`cell_m`, default `500m`) transformed to WGS84 cell centres (`count`, `unresolved`, `critical`), SQL `percentile_cont(0.5)` medians, open age buckets, and deterministic fixture + timezone + permission tests
+- **B14 — In-App Notifications**: `VERIFIED`
+  - Migration `0004_notification_event_key` adding `notifications.event_key` with partial unique index `uq_notifications_user_event_key` for DB-enforced retry idempotency (`ON CONFLICT DO NOTHING`)
+  - In-transaction event triggers: owner status change (`status_service.transition`), owner duplicate linked (`duplicate_service.decide_duplicate_match`), authority assignment/reassignment (`assignment_service.assign_report`), and admins new critical report (`severity_service`)
+  - User-scoped APIs (`GET /api/v1/notifications` paginated with `unread` filter, `GET /api/v1/notifications/unread-count`, `POST /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all`) enforcing `404` isolation on foreign notifications
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`

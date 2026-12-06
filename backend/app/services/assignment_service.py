@@ -515,6 +515,18 @@ def assign_report(
                 "notes": payload.notes,
             },
         )
+
+        from app.services.notification_service import notify_assignment
+
+        notify_assignment(
+            db,
+            assignment_id=assignment.id,
+            report_id=report.id,
+            department_id=department.id,
+            department_name=department.name,
+            assignee_id=payload.assignee_id,
+            is_reassignment=existing_active is not None,
+        )
         db.commit()
     except IntegrityError:
         db.rollback()

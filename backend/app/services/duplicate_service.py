@@ -631,6 +631,15 @@ def decide_duplicate_match(
             "duplicate_report_id": str(secondary_root.id),
         },
     )
+
+    from app.services.notification_service import notify_duplicate_linked
+
+    notify_duplicate_linked(
+        db,
+        duplicate_owner_id=secondary_root.user_id,
+        duplicate_report_id=secondary_root.id,
+        primary_report_id=primary_root.id,
+    )
     db.commit()
     db.refresh(match)
 

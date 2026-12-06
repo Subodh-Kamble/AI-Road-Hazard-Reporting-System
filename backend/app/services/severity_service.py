@@ -371,6 +371,7 @@ def recalculate_priority(
         str(active_override["severity"]) if active_override is not None else computed_band
     )
 
+    previous_severity = report.severity
     report.priority_score = score_dec
     report.severity = effective_severity
 
@@ -390,6 +391,15 @@ def recalculate_priority(
                 created_at=_next_record_timestamp(db, report.id),
             )
         )
+
+    if (
+        previous_severity != "critical"
+        and effective_severity == "critical"
+        and report.status not in ("resolved", "rejected")
+    ):
+        from app.services.notification_service import notify_critical_report
+
+        notify_critical_report(db, report_id=report.id)
 
     if commit:
         db.commit()
@@ -588,6 +598,14 @@ def set_severity_override(
             "score": str(score_dec),
         },
     )
+    if (
+        previous_severity != "critical"
+        and severity == "critical"
+        and report.status not in ("resolved", "rejected")
+    ):
+        from app.services.notification_service import notify_critical_report
+
+        notify_critical_report(db, report_id=report.id)
     db.commit()
     return get_report_priority(db, report_id=report.id, viewer=admin, settings=settings)
 
@@ -656,6 +674,14 @@ def delete_severity_override(
             "score": str(score_dec),
         },
     )
+    if (
+        previous_severity != "critical"
+        and computed_band == "critical"
+        and report.status not in ("resolved", "rejected")
+    ):
+        from app.services.notification_service import notify_critical_report
+
+        notify_critical_report(db, report_id=report.id)
     db.commit()
     return get_report_priority(db, report_id=report.id, viewer=admin, settings=settings)
 

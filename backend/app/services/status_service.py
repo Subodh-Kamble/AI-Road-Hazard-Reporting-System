@@ -140,7 +140,9 @@ def transition(
     locked_report.status = to
     locked_report.resolved_at = entry_ts if to == "resolved" else None
 
+    history_id = uuid.uuid4()
     history_entry = ReportStatusHistory(
+        id=history_id,
         report_id=locked_report.id,
         from_status=previous_status,
         to_status=to,
@@ -149,6 +151,17 @@ def transition(
         created_at=entry_ts,
     )
     resolved_db.add(history_entry)
+
+    from app.services.notification_service import notify_status_changed
+
+    notify_status_changed(
+        resolved_db,
+        owner_id=locked_report.user_id,
+        report_id=locked_report.id,
+        from_status=previous_status,
+        to_status=to,
+        history_id=history_id,
+    )
 
     if commit:
         resolved_db.commit()

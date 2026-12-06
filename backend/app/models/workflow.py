@@ -95,6 +95,13 @@ class Notification(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "notifications"
     __table_args__ = (
         Index("ix_notifications_user_read", "user_id", "read_at"),
+        Index(
+            "uq_notifications_user_event_key",
+            "user_id",
+            "event_key",
+            unique=True,
+            postgresql_where=text("event_key IS NOT NULL"),
+        ),
     )
 
     user_id: Mapped[uuid.UUID] = mapped_column(
@@ -108,6 +115,7 @@ class Notification(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=True,
     )
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    event_key: Mapped[str | None] = mapped_column(String(160), nullable=True)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
