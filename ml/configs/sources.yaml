@@ -1,0 +1,314 @@
+# Verified Dataset Source Register (Task A01)
+# Verified directly against source hosts/APIs on 2026-12-06.
+# Statuses:
+#   VERIFIED_ACCEPT   - Verified license, annotations, and domain suitability for acquisition
+#   VERIFIED_AUXILIARY - Verified auxiliary/contrast/partial signal only (not standalone damage detection)
+#   VERIFIED_REJECT   - Inspected and rejected (broken link, no export version, wrong domain, or incompatible license/annotations)
+
+verified_on: "2026-12-06"
+
+sources:
+  - id: rdd2022_india
+    url: https://github.com/sekilab/RoadDamageDetector
+    download_url: https://ndownloader.figshare.com/files/38030910
+    zip_member: RDD2022/India.zip
+    what: "RDD2022 India subset (inside CRDDC2022 Figshare archive; ~502 MB India.zip). Train split has Pascal VOC XML annotations for D00, D10, D20, D40."
+    categories: [pothole, damaged_road]
+    licence_seen: "CC BY-SA 4.0 (stated on sekilab/RoadDamageDetector README; Figshare article license field null)"
+    status: VERIFIED_ACCEPT
+    source_type: direct_zip
+    domain: dashcam
+    notes: "Official S3 India mirror returns 403; official Figshare DOI 10.6084/m9.figshare.21431547 supports HTTP Range extraction of RDD2022/India.zip. Covers vehicle-mounted road images; D00/D10/D20 cover cracks only, not broken road edges or missing surface."
+
+  - id: bharatpothole
+    url: https://www.kaggle.com/datasets/surbhisaswatimohanty/bharatpothole
+    kaggle_slug: surbhisaswatimohanty/bharatpothole
+    what: "BharatPotHole (>7,000 YOLO-annotated frames, 640x640, Indian rural/urban/highway driving footage from iWatchRoad)."
+    categories: [pothole]
+    licence_seen: "CC-BY-SA-4.0 (verified in Kaggle API dataset-metadata.json; note arXiv 2508.10945v2 mentions CC BY-NC-SA/BY-NC-ND mismatch)"
+    status: VERIFIED_ACCEPT
+    source_type: kaggle
+    domain: dashcam_mixed
+    notes: "Kaggle dataset metadata explicitly states CC-BY-SA-4.0. Verify actual class names and frame counts during conversion and audit."
+
+  - id: roboflow_pothole_2
+    url: https://universe.roboflow.com/finalprojdata/pothole-detection-2.0-xobpf
+    roboflow_workspace: finalprojdata
+    roboflow_project: pothole-detection-2.0-xobpf
+    what: "2,475 images; classes Pothole (9,426), Sewer Cover (432), Drain Hole (196)."
+    categories: [pothole]
+    licence_seen: "MIT (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed
+    notes: "Project exists with MIT license and 2,475 images, but Roboflow API returns versions=[] (no generated export version published; version(1) fails with 'Version number 1 is not found')."
+
+  - id: roboflow_water_logging_on_road
+    url: https://universe.roboflow.com/abhishek-mandal-mc0t0/water-logging-on-road
+    roboflow_workspace: abhishek-mandal-mc0t0
+    roboflow_project: water-logging-on-road
+    what: "Listed in search for waterlogging."
+    categories: [waterlogging]
+    licence_seen: "Unknown (inaccessible via API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: unknown
+    notes: "Roboflow API returns GraphMethodException ('does not exist or cannot be loaded due to missing permissions')."
+
+  - id: roboflow_waterlogging_cityops
+    url: https://universe.roboflow.com/cityops/water-logging-go16i
+    roboflow_workspace: cityops
+    roboflow_project: water-logging-go16i
+    roboflow_version: 2
+    what: "Object detection dataset, v2 = 344 images (290 train / 39 valid / 15 test); class 'water_logging' (466 instances)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_ACCEPT
+    source_type: roboflow
+    domain: mixed_road_level
+    notes: "Class name has trailing CR character ('water_logging\\r'); converter normalizes whitespace. Cross-source duplicate audit required against convergeone-inc/water-logging-hpkes."
+
+  - id: roboflow_waterlogging_lw9t6
+    url: https://universe.roboflow.com/yolov5-lw9t6/water-log-1
+    roboflow_workspace: yolov5-lw9t6
+    roboflow_project: water-log-1
+    roboflow_version: 1
+    what: "Object detection dataset, v1 = 354 images (243 train / 75 valid / 36 test); class 'water_logged' (967 instances)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_ACCEPT
+    source_type: roboflow
+    domain: mixed_road_level
+    notes: "Clean single-class object detection export; visually inspect sample collages during audit."
+
+  - id: roboflow_waterlogging_convergeone
+    url: https://universe.roboflow.com/convergeone-inc/water-logging-hpkes
+    roboflow_workspace: convergeone-inc
+    roboflow_project: water-logging-hpkes
+    roboflow_version: 3
+    what: "Object detection dataset, v3 = 502 images (471 train / 31 valid); class 'water_logging' (466 instances)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_ACCEPT
+    source_type: roboflow
+    domain: mixed_road_level
+    notes: "Exact same 466 water_logging box count as cityops/water-logging-go16i; audit script measures exact & pHash overlap."
+
+  - id: roboflow_waterlogging_xaltb
+    url: https://universe.roboflow.com/yolo-and-car-accident-detection-xaltb/waterlogging
+    roboflow_workspace: yolo-and-car-accident-detection-xaltb
+    roboflow_project: waterlogging
+    roboflow_version: 2
+    what: "Instance segmentation dataset exportable as YOLOv8, v2 = 1,414 images; classes waterlogging (1,492), '0' (95), object (18)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_ACCEPT
+    source_type: roboflow
+    domain: mixed_road_level
+    notes: "Polygon annotations converted to bounding boxes; '0' and 'object' ignored cleanly unless mapped."
+
+  - id: roboflow_waterlogging_cyberswift
+    url: https://universe.roboflow.com/cyber-swift/water-logging-ninm5
+    what: "Candidate project cyber-swift/water-logging-ninm5."
+    categories: [waterlogging]
+    licence_seen: "Unknown (inaccessible via API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: unknown
+    notes: "Roboflow API returns GraphMethodException ('does not exist or cannot be loaded due to missing permissions')."
+
+  - id: roboflow_waterlogging_try0tjxt
+    url: https://universe.roboflow.com/try-0tjxt/water-logging-h74an
+    what: "11,911 images, instance segmentation; noisy classes '==============================' (3,651), '1' (922), 'flood - v7 2023-12-05 12:56am' (543), 'object' (267), '0' (147)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: unknown
+    notes: "Rejected due to severe label corruption ('==============================', '1', 'object') and merged non-road flood imagery."
+
+  - id: roboflow_waterlogging_digital_meter
+    url: https://universe.roboflow.com/digital-meter-recognisation/water-logging-detection
+    what: "6,023 images, instance segmentation; generic class 'water' (3,543)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: unknown
+    notes: "Rejected as generic 'water' segmentation project under unrelated workspace ('digital-meter-recognisation')."
+
+  - id: kaggle_roadway_flooding
+    url: https://www.kaggle.com/datasets/saurabhshahane/roadway-flooding-image-dataset
+    kaggle_slug: saurabhshahane/roadway-flooding-image-dataset
+    what: "441 roadway flooding JPEGs (originating from Sazara et al. / Mendeley Data)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Kaggle API dataset-metadata.json)"
+    status: VERIFIED_REJECT
+    source_type: kaggle
+    domain: mixed_road_level
+    notes: "Image-only files (Dataset/images/image_*.jpg), zero bounding-box annotations for YOLO object detection."
+
+  - id: floodnet
+    url: https://arxiv.org/abs/2012.02951
+    what: "UAV (aerial) post-Hurricane Harvey imagery with semantic pixel labels."
+    categories: [waterlogging]
+    licence_seen: "Not stated on arXiv abstract page"
+    status: VERIFIED_REJECT
+    source_type: external
+    domain: aerial_uav
+    notes: "Excluded: top-down UAV hurricane flood imagery does not match road-level citizen smartphone photos."
+
+  - id: roboflow_street_lamps
+    url: https://universe.roboflow.com/street-lamps/street-lamps-dpeqc/dataset/1
+    roboflow_workspace: street-lamps
+    roboflow_project: street-lamps-dpeqc
+    roboflow_version: 1
+    what: "1,152 images; classes 'street-lamp' (179), 'Asimetrica cerrada' (159), 'lightpost' (72), 'Asimetrica abierta' (42), 't-b' (41)."
+    categories: [broken_streetlight]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: street_level
+    notes: "Rejected as hazard source: object/luminaire type labels only, zero damage/broken labels."
+
+  - id: roboflow_street_lights_mapillary
+    url: https://universe.roboflow.com/adrandre35-gmail-com/street-lights-mapillary
+    what: "3,656 images, class '0' (5,234 upright street lights); versions=[]."
+    categories: [broken_streetlight]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: dashcam
+    notes: "Rejected: upright streetlight presence only (no damage labels) and no generated export version."
+
+  - id: roboflow_streetlight_on_off
+    url: https://universe.roboflow.com/datasets-cobjh/street-light-off
+    roboflow_workspace: datasets-cobjh
+    roboflow_project: street-light-off
+    roboflow_version: 16
+    what: "2,277 images; classes include 'street_light_0' (2,739), 'street light' (2,161), 'off street light' (1,286), 'Light-pole' (733), 'off' (347), 'on' (122), plus unrelated fruits 'jeruk', 'apel', 'pisang'."
+    categories: [broken_streetlight]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed
+    notes: "Rejected: severe label contamination (fruits mixed with street lights) and night-time on/off state does not represent visible physical damage."
+
+  - id: roboflow_hackhive_damaged_lights
+    url: https://universe.roboflow.com/hackhive/damaged-lights
+    roboflow_workspace: hackhive
+    roboflow_project: damaged-lights
+    roboflow_version: 1
+    what: "1,673 images in v1 export; classes 'Not Working' (398 in metadata), 'Working' (498)."
+    categories: [broken_streetlight]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: street_level
+    notes: "Visual audit rejected: 'Not Working' labels intact unlit streetlamp fixtures photographed in daylight (electrical failure cannot be seen in a daytime photo; normal streetlights must not be labeled broken hazards)."
+
+  - id: roboflow_filter_damaged_lamp
+    url: https://universe.roboflow.com/filter/damaged-lamp
+    roboflow_workspace: filter
+    roboflow_project: damaged-lamp
+    roboflow_version: 3
+    what: "192 images, v3; classes 'Lamp-Crack-From-Lamp-Dataset' (198), 'dent' (35), 'Crack' (35), 'Scratch' (32), 'glass-crack' (1)."
+    categories: [broken_streetlight]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: automotive_stock
+    notes: "Visual audit rejected: images depict cracked automobile headlights/taillights (many Dreamstime watermarked stock photos, <=224px), not municipal road streetlights."
+
+  - id: zenodo_bristol_streetlights
+    url: https://zenodo.org/ (University of Bristol UMBRELLA Public Streetlights)
+    what: "~350,000 JPEG images from lamppost-mounted upward-facing Raspberry Pi cameras."
+    categories: [broken_streetlight]
+    licence_seen: "CC BY 4.0"
+    status: VERIFIED_REJECT
+    source_type: external
+    domain: upward_fixed_sensor
+    notes: "Rejected: upward-facing lamppost camera toward sky/bulb does not match citizen street-level photos, and lacks broken-fixture bounding boxes."
+
+  - id: bosch_small_traffic_lights
+    url: https://zenodo.org/records/12706046
+    what: "13,427 vehicle-mounted 1280x720 images (~24,000 lights); classes Red, Yellow, Green, Off only."
+    categories: [damaged_traffic_signal]
+    licence_seen: "Non-Commercial Research/Academic Only (per official BSTLD / Heidelberg HCI terms)"
+    status: VERIFIED_REJECT
+    source_type: external
+    domain: dashcam
+    notes: "Rejected: non-commercial restriction and detects signal states/colors only, zero physical damage labels."
+
+  - id: dtld
+    url: https://www.uni-ulm.de/en/in/institute-of-measurement-control-and-microtechnology/research/data-sets/driveu-traffic-light-dataset/
+    what: "40,000+ 2MP frames, 230,000+ traffic lights across 344 fine-grained aspect/state/pictogram classes."
+    categories: [damaged_traffic_signal]
+    licence_seen: "Proprietary Academic Non-Commercial Agreement (no redistribution, registration required)"
+    status: VERIFIED_REJECT
+    source_type: external
+    domain: dashcam
+    notes: "Rejected: strict non-commercial/no-redistribution terms and zero physical signal damage annotations."
+
+  - id: hf_programmer_road_issues
+    url: https://huggingface.co/datasets/Programmer-RD-AI/road-issues-detection-dataset
+    what: "9,660 RGB images in folder structure (Broken Road Sign Issues, Damaged Road issues, Pothole Issues, etc.)."
+    categories: [damaged_traffic_signal, damaged_road, pothole]
+    licence_seen: "CC0 1.0 (verified via Hugging Face API cardData)"
+    status: VERIFIED_REJECT
+    source_type: huggingface
+    domain: mixed
+    notes: "Rejected: image-level folder classification only (drop_labels: true, no bounding boxes), and 'Broken Road Sign Issues' are traffic signs, not traffic signals."
+
+  - id: roboflow_utility_pole
+    url: https://universe.roboflow.com/dy-cfoxw/utility_pole
+    what: "184 images, class 'utility-pole' (312); versions=[]."
+    categories: [fallen_utility_pole]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed
+    notes: "Rejected: upright utility pole presence only (no fallen/damage labels) and no generated export version."
+
+  - id: roboflow_pole_detection_qqnax
+    url: https://universe.roboflow.com/ladlisahu-veflx/pole-detection-qqnax
+    what: "917 images, v39; classes 'pole' (1,095), 'other' (746), 'pole-tag' (15)."
+    categories: [fallen_utility_pole]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: street_level
+    notes: "Rejected as hazard source: upright pole localization/tagging only, zero fallen/damaged labels."
+
+  - id: roboflow_utility_pole_5j6dp
+    url: https://universe.roboflow.com/yue-hung/utility-pole-5j6dp
+    what: "511 images, v7; generic class 'object' (1,534)."
+    categories: [fallen_utility_pole]
+    licence_seen: "Public Domain (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed
+    notes: "Rejected: generic upright 'object' annotations with zero fallen or damaged labels."
+
+  - id: epdcl_pd_defect
+    url: https://huggingface.co/datasets/EPDCL/pd-defect
+    hf_repo: EPDCL/pd-defect
+    hf_subdir: pole_lean_assessment/object_detection
+    what: "APEPDCL field-captured smartphone dataset (Eastern Andhra Pradesh, India). Subset pole_lean_assessment/object_detection has 1,801 images (2,182 boxes): Leaned_Pole (912) and Straight_Pole (1,270)."
+    categories: [fallen_utility_pole]
+    licence_seen: "CC BY 4.0 (verified via Hugging Face API cardData and README.md)"
+    status: VERIFIED_AUXILIARY
+    source_type: huggingface
+    domain: phone_india
+    notes: "Genuine Indian smartphone field photos. Leaned_Pole represents leaning/tilted poles (auxiliary hazard signal), NOT horizontally downed fallen poles across roadways; Straight_Pole is useful hard-negative background."
+
+  - id: kaggle_cmird
+    url: https://www.kaggle.com/datasets/ammanaveen/custom-multitask-indian-road-dataset-cmird
+    kaggle_slug: ammanaveen/custom-multitask-indian-road-dataset-cmird
+    what: "Custom Multitask Indian Road Dataset (CMIRD)."
+    categories: [pothole, damaged_road]
+    licence_seen: "CC-BY-NC-SA-4.0 (verified via Kaggle API dataset-metadata.json)"
+    status: VERIFIED_REJECT
+    source_type: kaggle
+    domain: dashcam
+    notes: "Rejected by default due to Non-Commercial (NC) ShareAlike restriction when permissive CC BY-SA 4.0 Indian datasets (RDD2022 India, BharatPotHole) already cover dashcam potholes and cracks."

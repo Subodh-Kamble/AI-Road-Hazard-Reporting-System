@@ -1,0 +1,79 @@
+# Unified label mapping configuration for Task A01
+# Every raw source label encountered must appear in source_mappings:
+#   - Target is one of unified_classes keys, "background_negative", or "ignore".
+#   - "background_negative" retains the image in the dataset with NO bounding box (hard negative).
+#   - "ignore" drops that bounding box without failing validation.
+
+version: "1.0.0"
+
+unified_classes:
+  0:
+    name: pothole
+    category_code: pothole
+  1:
+    name: damaged_road
+    category_code: damaged_road
+  2:
+    name: waterlogging
+    category_code: waterlogging
+  3:
+    name: broken_streetlight
+    category_code: broken_streetlight
+  4:
+    name: damaged_traffic_signal
+    category_code: damaged_traffic_signal
+  5:
+    name: fallen_utility_pole
+    category_code: fallen_utility_pole
+  6:
+    name: leaning_utility_pole
+    category_code: fallen_utility_pole
+    auxiliary_only: true
+    notes: "Auxiliary leaning-pole class from EPDCL/pd-defect; never treated as confirmed downed pole without local fallen-pole data."
+
+source_mappings:
+  # RDD2022 India (Pascal VOC XML labels)
+  D40: pothole
+  D00: damaged_road
+  D10: damaged_road
+  D20: damaged_road
+  # Optional extra RDD tags present in some XMLs (repaired/marked cracks)
+  D01: ignore
+  D11: ignore
+  D43: ignore
+  D44: ignore
+  D0w0: ignore
+  D50: background_negative
+
+  # Roboflow & BharatPotHole road/pothole labels
+  pothole: pothole
+  Pothole: pothole
+  potholes: pothole
+  Potholes: pothole
+  Drain Hole: background_negative
+  drain hole: background_negative
+  Sewer Cover: background_negative
+  sewer cover: background_negative
+  manhole: background_negative
+  Manhole: background_negative
+
+  # Waterlogging datasets
+  water_logging: waterlogging
+  water_logged: waterlogging
+  waterlogging: waterlogging
+  "0": ignore
+  object: ignore
+
+  # Audited streetlight candidates (both datasets visually rejected; ignored if ever encountered)
+  Not Working: ignore
+  Working: ignore
+  Lamp-Crack: ignore
+  Lamp-Crack-From-Lamp-Dataset: ignore
+  Crack: ignore
+  glass-crack: ignore
+  dent: ignore
+  Scratch: ignore
+
+  # EPDCL/pd-defect pole_lean_assessment
+  Leaned_Pole: leaning_utility_pole
+  Straight_Pole: background_negative

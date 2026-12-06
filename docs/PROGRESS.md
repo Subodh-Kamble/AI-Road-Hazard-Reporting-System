@@ -58,6 +58,10 @@
   - User-scoped APIs (`GET /api/v1/notifications` paginated with `unread` filter, `GET /api/v1/notifications/unread-count`, `POST /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all`) enforcing `404` isolation on foreign notifications
 
 ## AI Modules
+- **A01 — Dataset Research, Acquisition and Audit**: `VERIFIED`
+  - Isolated Python `3.12.12` ML environment (`ml/.venv`, `ml/requirements.txt`) on `E:` drive (`92.5 GB` free, `NVIDIA GeForce RTX 3050 6GB Laptop GPU`); authenticated Kaggle & Roboflow verification without printing secrets
+  - Audited 26 public candidates across all 7 categories (`docs/LICENCE_LOG.md`, `ml/configs/sources.yaml`), rejected unsuitable/non-commercial/stock-watermarked/daytime-unlit sources, and acquired 7 approved sources (`rdd2022_india`, `bharatpothole`, 4 `CC BY 4.0` waterlogging sets, auxiliary `epdcl_pd_defect`) with SHA-256 checksums
+  - Unified YOLO conversion (`18,672` images, `24,215` boxes, `8,358` negatives, `0` unmapped/invalid/corrupt) and duplicate/blur/night audit (`ml/reports/audit_summary.json` + 20 overlays per populated class); verdicts & team gaps in `docs/DATASET.md` (`PARTIAL` for `pothole`, `damaged_road`, `waterlogging`; `NONE` for `broken_streetlight`, `damaged_traffic_signal`, `fallen_utility_pole`; `NO AI` for `other`) and 4-member team protocol in `docs/COLLECTION_PROTOCOL.md` *(Note: 0 local phone photos collected yet — team field collection via `docs/COLLECTION_PROTOCOL.md` is required before starting A02)*
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`
 
 ## Frontend Modules

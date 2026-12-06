@@ -20,6 +20,10 @@ htmlcov/
 uploads/
 backend/uploads/
 datasets/
+ml/data/
+ml/reports/
+*.zip
+*.tar.gz
 weights/
 *.pt
 *.pth

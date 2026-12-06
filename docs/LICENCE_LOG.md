@@ -1,0 +1,44 @@
+# Dataset Licence & Source Verification Log (Task A01)
+
+Every candidate dataset was checked directly against its upstream page or authenticated API (`Kaggle API v1`, `Roboflow REST/SDK`, `Hugging Face Hub API`, `Figshare API`, `GitHub`) on **2026-12-06**. No licence or count was guessed.
+
+---
+
+## 1. Verified & Downloaded Sources (Included in `ml/data/raw/`)
+
+| Source ID | Platform / URL | Licence Verified | Date Verified | Images (Raw) | Classes / Labels Seen | Domain & Method | Archive / Tree SHA-256 & Version |
+|---|---|---|---|---:|---|---|---|
+| `rdd2022_india` | Figshare DOI `10.6084/m9.figshare.21431547` & [GitHub](https://github.com/sekilab/RoadDamageDetector) | **CC BY-SA 4.0** (GitHub README; Figshare field `null`) | 2026-12-06 | 7,706 train (annotated) + 1,959 unannotated test | `D00`, `D10`, `D20`, `D40` (`+1 D0w0` typo) | Vehicle dashcam (India); official S3 link returned `403`, streamed `RDD2022/India.zip` via Figshare HTTP Range | Version `CRDDC2022`; zip `526,709,145 B`; zip SHA-256 `28eab0aa85638855e1907e63b175be2305a0accd018c54603037d3fb8cab963a` |
+| `bharatpothole` | [Kaggle](https://www.kaggle.com/datasets/surbhisaswatimohanty/bharatpothole) | **CC-BY-SA-4.0** (Kaggle `dataset-metadata.json`; note arXiv `2508.10945v2` lists NC-SA/NC-ND conflict — cite Kaggle release) | 2026-12-06 | 7,074 | `pothole` | Indian dashcam/road frames (`640x640`, YOLO format) | Zip `802,413,909 B`; zip SHA-256 `292adf9857ac7a03c5add280049a9fd0cee9791fb0886b388098e92e2540c59d` |
+| `roboflow_waterlogging_cityops` | [Roboflow Universe](https://universe.roboflow.com/cityops/water-logging-go16i) | **CC BY 4.0** (Roboflow API) | 2026-12-06 | 344 (`290/39/15`) | `water_logging\r` (`466` listed) | Mixed road-level web/street photos | Version `2` (`yolov8`); tree SHA-256 `a49dd0887492a9741af20d0fd537f8d896565a7398931f92cee49e6db2306f80` |
+| `roboflow_waterlogging_lw9t6` | [Roboflow Universe](https://universe.roboflow.com/yolov5-lw9t6/water-log-1) | **CC BY 4.0** (Roboflow API) | 2026-12-06 | 354 (`243/75/36`) | `water_logged` (`967` listed) | Mixed road-level street/flood photos | Version `1` (`yolov8`); tree SHA-256 `9283ab56d429319e565fc2ed5f62a25dde63004595e25090835f768f6b15b67d` |
+| `roboflow_waterlogging_convergeone` | [Roboflow Universe](https://universe.roboflow.com/convergeone-inc/water-logging-hpkes) | **CC BY 4.0** (Roboflow API) | 2026-12-06 | 502 (`471/31/0`) | `water_logging\r` (`466` listed) | Mixed road-level (exact/near overlaps with `cityops` measured in audit) | Version `3` (`yolov8`); tree SHA-256 `fd38ef00dfd4ef3e5a622e48451e56b816f6b19f97817a0f5006964bc3e3a578` |
+| `roboflow_waterlogging_xaltb` | [Roboflow Universe](https://universe.roboflow.com/yolo-and-car-accident-detection-xaltb/waterlogging) | **CC BY 4.0** (Roboflow API) | 2026-12-06 | 1,414 (`1012/288/114`) | `waterlogging` (`1,492`), `0` (`95`), `object` (`18`) | Mixed road-level instance segmentation -> bboxes | Version `2` (`yolov8`); tree SHA-256 `c42de8f6719490fbdab72942ed5bc4195c28e278ba5d0baafabf8b3c14685875` |
+| `epdcl_pd_defect` *(Auxiliary)* | [Hugging Face](https://huggingface.co/datasets/EPDCL/pd-defect) (`pole_lean_assessment/object_detection`) | **CC BY 4.0** (HF `cardData` & `README.md`) | 2026-12-06 | 1,360 fetched in OD split | `Leaned_Pole`, `Straight_Pole` | Field-captured Indian smartphone photos (APEPDCL); leaning poles only, NOT horizontally downed road poles | Subdir `pole_lean_assessment/object_detection`; tree SHA-256 `9a8357bbbd35711b48bc77acd5f875269e17a1d1f20ffa5051ea7064a88b9398` |
+
+---
+
+## 2. Verified & Rejected / Excluded Candidates
+
+| Source ID | URL | Licence Stated | Date Checked | Decision & Exact Reason |
+|---|---|---|---|---|
+| `roboflow_hackhive_damaged_lights` | [Roboflow Universe](https://universe.roboflow.com/hackhive/damaged-lights) | `CC BY 4.0` (v1, 1,673 images downloaded) | 2026-12-06 | **REJECTED (visual audit):** `Not Working` labels intact unlit streetlights photographed in daytime; normal daytime poles cannot be treated as physically broken hazards. |
+| `roboflow_filter_damaged_lamp` | [Roboflow Universe](https://universe.roboflow.com/filter/damaged-lamp) | `CC BY 4.0` (v3, 192 images downloaded) | 2026-12-06 | **REJECTED (visual audit):** Depicts cracked car headlights/taillights (including Dreamstime-watermarked stock photos at `224x224`), not road streetlights. |
+| `roboflow_pothole_2` | [Roboflow Universe](https://universe.roboflow.com/finalprojdata/pothole-detection-2.0-xobpf) | `MIT` | 2026-12-06 | **REJECTED (no export):** `versions=[]` in Roboflow API (`version(1)` returns not found); cannot export via API. |
+| `roboflow_water_logging_on_road` | [Roboflow Universe](https://universe.roboflow.com/abhishek-mandal-mc0t0/water-logging-on-road) | Unknown | 2026-12-06 | **REJECTED:** Roboflow API returned `GraphMethodException` (project missing or private). |
+| `roboflow_waterlogging_cyberswift` | [Roboflow Universe](https://universe.roboflow.com/cyber-swift/water-logging-ninm5) | Unknown | 2026-12-06 | **REJECTED:** Roboflow API returned `GraphMethodException` (project missing or private). |
+| `roboflow_waterlogging_try0tjxt` | [Roboflow Universe](https://universe.roboflow.com/try-0tjxt/water-logging-h74an) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** 11,911 images with severe class corruption (`==============================`: 3,651, `1`: 922, `object`: 267). |
+| `roboflow_waterlogging_digital_meter` | [Roboflow Universe](https://universe.roboflow.com/digital-meter-recognisation/water-logging-detection) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Generic `'water'` segmentation class under unrelated workspace. |
+| `kaggle_roadway_flooding` | [Kaggle](https://www.kaggle.com/datasets/saurabhshahane/roadway-flooding-image-dataset) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** 441 raw JPEGs only (`Dataset/images/image_*.jpg`), zero bounding-box annotations. |
+| `floodnet` | [arXiv 2012.02951](https://arxiv.org/abs/2012.02951) | Not stated on arXiv | 2026-12-06 | **REJECTED:** Top-down UAV post-hurricane aerial imagery; wrong domain for street-level citizen photos. |
+| `roboflow_street_lamps` | [Roboflow Universe](https://universe.roboflow.com/street-lamps/street-lamps-dpeqc/dataset/1) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Intact streetlight fixture labels (`street-lamp`, `Asimetrica cerrada`, `lightpost`); no broken/damaged labels. |
+| `roboflow_street_lights_mapillary` | [Roboflow Universe](https://universe.roboflow.com/adrandre35-gmail-com/street-lights-mapillary) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Upright street-light presence only (`0`), plus `versions=[]` (no export). |
+| `roboflow_streetlight_on_off` | [Roboflow Universe](https://universe.roboflow.com/datasets-cobjh/street-light-off) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Severe class contamination (`jeruk`, `apel`, `pisang`) and night on/off state != physical damage. |
+| `zenodo_bristol_streetlights` | University of Bristol UMBRELLA (Zenodo) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Upward-facing lamppost Raspberry Pi monitoring cameras (~350k images); no road-level view or damage boxes. |
+| `bosch_small_traffic_lights` | [Zenodo 12706046](https://zenodo.org/records/12706046) | **Non-Commercial Research Only** | 2026-12-06 | **REJECTED:** Non-commercial licence restriction and detects `Red/Yellow/Green/Off` only; zero damaged signals. |
+| `dtld` | [Uni Ulm DTLD](https://www.uni-ulm.de/en/in/institute-of-measurement-control-and-microtechnology/research/data-sets/driveu-traffic-light-dataset/) | **Non-Commercial / No Redistribution** | 2026-12-06 | **REJECTED:** Registration-only proprietary non-commercial terms; zero physical signal damage annotations. |
+| `hf_programmer_road_issues` | [Hugging Face](https://huggingface.co/datasets/Programmer-RD-AI/road-issues-detection-dataset) | `CC0 1.0` | 2026-12-06 | **REJECTED:** Folder-level classification only (no boxes); `Broken Road Sign Issues` covers signs, not traffic signals. |
+| `roboflow_utility_pole` | [Roboflow Universe](https://universe.roboflow.com/dy-cfoxw/utility_pole) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Upright pole presence only and `versions=[]`. |
+| `roboflow_pole_detection_qqnax` | [Roboflow Universe](https://universe.roboflow.com/ladlisahu-veflx/pole-detection-qqnax) | `CC BY 4.0` | 2026-12-06 | **REJECTED:** Upright pole/tag detection only (`pole`, `pole-tag`, `other`); zero fallen/damaged labels. |
+| `roboflow_utility_pole_5j6dp` | [Roboflow Universe](https://universe.roboflow.com/yue-hung/utility-pole-5j6dp) | `Public Domain` | 2026-12-06 | **REJECTED:** Generic upright `'object'` labels only; zero fallen/damaged poles. |
+| `kaggle_cmird` | [Kaggle CMIRD](https://www.kaggle.com/datasets/ammanaveen/custom-multitask-indian-road-dataset-cmird) | **CC-BY-NC-SA-4.0** | 2026-12-06 | **REJECTED:** Non-Commercial ShareAlike restriction (`CC BY-SA 4.0` datasets already cover Indian potholes and cracks). |
