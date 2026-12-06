@@ -44,7 +44,11 @@
   - Admin work queue & unified case inspection (`GET /api/v1/admin/reports` with status/severity/category/department/date/search/has_pending_duplicate/priority|created sort; `GET /api/v1/admin/reports/{id}` aggregating report, reporter, analysis, duplicates, votes, priority, assignments, history)
   - Audited admin status transitions (`POST /api/v1/reports/{id}/status` via `status_service`), category corrections (`PATCH /api/v1/reports/{id}/category` recalculating priority), atomic assignment/reassignment with row locking & historical retention (`POST /api/v1/reports/{id}/assignments`, linked-duplicate block, active same-department assignee check), and unassign (`DELETE /api/v1/assignments/{id}`)
   - Scoped authority workflow (`GET /api/v1/authority/reports`, `GET /api/v1/authority/reports/{id}`, `POST /api/v1/authority/reports/{id}/start`, `POST /api/v1/authority/reports/{id}/resolve` with mandatory `resolution_notes >= 10`) completing `submitted -> resolved` end-to-end through the API
-- **B12 — Notifications and Analytics**: `PLANNED`
+- **B12 — Status History and Audit Views**: `VERIFIED`
+  - Read-only chronological report timeline (`GET /api/v1/reports/{id}/timeline`) with role-scoped visibility (`actor_name` restricted to admins; actor role/department, public remarks, rejection reason, and resolution notes preserved for authorized viewers)
+  - Read-only admin audit log explorer (`GET /api/v1/admin/audit-logs` with actor/action/entity/date filters and pagination) with key-based sensitive field redaction via `sanitize_audit_details`
+  - Read-only authority workload & activity endpoints (`GET /api/v1/admin/authorities/{user_id}/activity` for admins, `GET /api/v1/authority/activity` for authority users), plus full B03–B11 mutation audit verification documented in `docs/AUDIT_COVERAGE.md`
+- **B13 — Notifications and Analytics**: `PLANNED`
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`

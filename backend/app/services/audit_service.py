@@ -1,12 +1,25 @@
 """Audit log helper ensuring admin mutations are recorded atomically without secrets."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.models.workflow import AuditLog
+
+_last_audit_ts: datetime | None = None
+
+
+def _next_audit_timestamp() -> datetime:
+    """Return a monotonically increasing UTC timestamp for deterministic audit ordering."""
+    global _last_audit_ts
+    now = datetime.now(UTC)
+    if _last_audit_ts is not None and now <= _last_audit_ts:
+        now = _last_audit_ts + timedelta(microseconds=1)
+    _last_audit_ts = now
+    return now
 
 _SENSITIVE_KEYS = frozenset(
     {
@@ -25,18 +38,35 @@ _SENSITIVE_KEYS = frozenset(
 )
 
 
-def _sanitize_details(value: Any) -> Any:
+_SENSITIVE_KEY_TOKENS = (
+    "password",
+    "token",
+    "secret",
+    "api_key",
+    "authorization",
+    "cookie",
+)
+
+
+def _is_sensitive_key(key: str) -> bool:
+    lowered = key.lower()
+    if lowered in _SENSITIVE_KEYS:
+        return True
+    return any(tok in lowered for tok in _SENSITIVE_KEY_TOKENS)
+
+
+def sanitize_audit_details(value: Any) -> Any:
     """Recursively redact sensitive keys and coerce non-JSON primitives cleanly."""
     if isinstance(value, dict):
         sanitized: dict[str, Any] = {}
         for key, item in value.items():
             key_str = str(key)
-            if key_str.lower() in _SENSITIVE_KEYS:
+            if _is_sensitive_key(key_str):
                 continue
-            sanitized[key_str] = _sanitize_details(item)
+            sanitized[key_str] = sanitize_audit_details(item)
         return sanitized
     if isinstance(value, list):
-        return [_sanitize_details(item) for item in value]
+        return [sanitize_audit_details(item) for item in value]
     if isinstance(value, uuid.UUID):
         return str(value)
     if isinstance(value, Decimal):
@@ -59,7 +89,8 @@ def record_audit_log(
         action=action,
         entity_type=entity_type,
         entity_id=str(entity_id),
-        details=_sanitize_details(details) if details is not None else None,
+        details=sanitize_audit_details(details) if details is not None else None,
+        created_at=_next_audit_timestamp(),
     )
     db.add(entry)
     return entry

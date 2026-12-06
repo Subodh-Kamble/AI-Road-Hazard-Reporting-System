@@ -8,6 +8,11 @@ from app.api.v1.admin import (
     admin_reports_router,
 )
 from app.api.v1.analysis import router as analysis_router
+from app.api.v1.audit import (
+    admin_audit_router,
+    authority_activity_router,
+    timeline_router,
+)
 from app.api.v1.auth import router as auth_router
 from app.api.v1.authority import router as authority_router
 from app.api.v1.categories import router as categories_router
@@ -31,9 +36,12 @@ api_v1_router.include_router(duplicates_router)
 api_v1_router.include_router(verifications_router)
 api_v1_router.include_router(admin_queue_router)
 api_v1_router.include_router(admin_assignments_router)
+api_v1_router.include_router(admin_audit_router)
+api_v1_router.include_router(authority_activity_router)
 api_v1_router.include_router(authority_router)
 api_v1_router.include_router(reports_router)
 api_v1_router.include_router(admin_reports_router)
+api_v1_router.include_router(timeline_router)
 api_v1_router.include_router(report_location_router)
 api_v1_router.include_router(report_duplicates_router)
 api_v1_router.include_router(report_verifications_router)
