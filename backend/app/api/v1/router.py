@@ -8,6 +8,7 @@ from app.api.v1.admin import (
     admin_reports_router,
 )
 from app.api.v1.analysis import router as analysis_router
+from app.api.v1.analytics import router as analytics_router
 from app.api.v1.audit import (
     admin_audit_router,
     authority_activity_router,
@@ -47,3 +48,4 @@ api_v1_router.include_router(report_duplicates_router)
 api_v1_router.include_router(report_verifications_router)
 api_v1_router.include_router(priority_router)
 api_v1_router.include_router(analysis_router)
+api_v1_router.include_router(analytics_router)

@@ -48,7 +48,10 @@
   - Read-only chronological report timeline (`GET /api/v1/reports/{id}/timeline`) with role-scoped visibility (`actor_name` restricted to admins; actor role/department, public remarks, rejection reason, and resolution notes preserved for authorized viewers)
   - Read-only admin audit log explorer (`GET /api/v1/admin/audit-logs` with actor/action/entity/date filters and pagination) with key-based sensitive field redaction via `sanitize_audit_details`
   - Read-only authority workload & activity endpoints (`GET /api/v1/admin/authorities/{user_id}/activity` for admins, `GET /api/v1/authority/activity` for authority users), plus full B03–B11 mutation audit verification documented in `docs/AUDIT_COVERAGE.md`
-- **B13 — Notifications and Analytics**: `PLANNED`
+- **B13 — Analytics APIs**: `VERIFIED`
+  - SQL-aggregated admin analytics (`/api/v1/analytics/{overview,categories,severity,trends,locations,resolution,authorities}`) and authority-scoped `/api/v1/analytics/my-department` with shared `from`, `to`, `category`, and `department` filters
+  - `Asia/Kolkata` date/period grouping with zero-filled empty week/month buckets, `pending = submitted + under_review`, soft-delete exclusion, separate `linked_duplicates` counting, and `null` averages when no resolved data exists
+  - PostGIS `EPSG:3857` grid snapping (`cell_m`, default `500m`) transformed to WGS84 cell centres (`count`, `unresolved`, `critical`), SQL `percentile_cont(0.5)` medians, open age buckets, and deterministic fixture + timezone + permission tests
 
 ## AI Modules
 - **AI01 — Hazard Image Classification / Detection Pipeline**: `NOT STARTED`
