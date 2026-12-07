@@ -320,6 +320,36 @@ The application is being developed in the following phases:
 
 ---
 
+## 🧪 Running the ML Data & Annotation Pipeline (A01–A02)
+
+Using Python `3.12.12` in `ml/.venv` (`Set-Location "E:\BE PROJECT"`):
+
+```powershell
+# 1. Convert, deduplicate, and audit approved raw datasets into ml/data/interim/
+.\ml\.venv\Scripts\python.exe ml\scripts\convert_voc_to_yolo.py
+.\ml\.venv\Scripts\python.exe ml\scripts\audit_dataset.py
+
+# 2. Fetch open-licensed Wikimedia candidates, strip EXIF/GPS & privacy-blur faces/plates
+.\ml\.venv\Scripts\python.exe ml\scripts\fetch_wikimedia.py
+.\ml\.venv\Scripts\python.exe ml\scripts\ingest_public_photos.py
+
+# 3. Generate AI pre-labels (IDEA-Research/grounding-dino-base; marked pending_review)
+.\ml\.venv\Scripts\python.exe ml\scripts\prelabel_candidates.py
+
+# 4. Launch the lightweight local reviewer UI (or check status / apply batch decisions)
+.\ml\.venv\Scripts\python.exe ml\scripts\review_annotations.py --status
+.\ml\.venv\Scripts\python.exe ml\scripts\review_annotations.py --serve --port 8765
+
+# 5. Unify processed leak-free splits (70/15/15 + source-isolated external_test) and readiness gate
+.\ml\.venv\Scripts\python.exe ml\scripts\prepare_a02_dataset.py
+
+# 6. Verify tests and lint
+.\ml\.venv\Scripts\python.exe -m pytest -v ml\tests
+.\ml\.venv\Scripts\ruff.exe check ml\scripts ml\tests
+```
+
+---
+
 ## 🔐 Security Considerations
 
 - Secure password hashing.

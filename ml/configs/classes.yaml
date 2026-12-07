@@ -31,6 +31,18 @@ unified_classes:
     auxiliary_only: true
     notes: "Auxiliary leaning-pole class from EPDCL/pd-defect; never treated as confirmed downed pole without local fallen-pole data."
 
+# Non-hazard contrast classes (never displayed as hazards or counted as positive detections)
+contrast_classes:
+  streetlight_ok:
+    hazard_counterpart: broken_streetlight
+    notes: "Intact street light fixture (day or night)."
+  signal_ok:
+    hazard_counterpart: damaged_traffic_signal
+    notes: "Intact working intersection traffic signal."
+  pole_upright:
+    hazard_counterpart: fallen_utility_pole
+    notes: "Intact upright roadside utility or telecom pole."
+
 source_mappings:
   # RDD2022 India (Pascal VOC XML labels)
   D40: pothole
@@ -94,3 +106,10 @@ source_mappings:
   exposed_wires: ignore
   broken_bus_shelter: ignore
   graffiti: ignore
+  # Canonical prompt aliases
+  streetlight_damaged: broken_streetlight
+  signal_damaged: damaged_traffic_signal
+  pole_fallen: fallen_utility_pole
+  streetlight_ok: background_negative
+  signal_ok: background_negative
+  pole_upright: background_negative

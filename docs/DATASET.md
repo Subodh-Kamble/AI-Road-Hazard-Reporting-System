@@ -82,5 +82,32 @@ Collected strictly under permissive open licences (`CC0`, `CC BY *`, `CC BY-SA *
 ## 5. Honest Limitations & Verification Note
 
 1. **No physical Pune field collection was performed** per updated team decision; zero Pune-specific local phone evaluation images exist yet. Local geographic generalization outside the public datasets has not been evaluated.
-2. **A02 Annotation Gate Required Before Underrepresented Class Training**: While `broken_streetlight` (`51` labelled + `80` Wikimedia), `damaged_traffic_signal` (`13` labelled + `67` Wikimedia), and `fallen_utility_pole` (`80` Wikimedia + `657` auxiliary `leaning_utility_pole`) now have genuine real-world imagery, the `737` Wikimedia photos are **unlabelled candidates** queued for Grounding DINO pre-labelling (`ml/configs/annotation_proposal.yaml`) + human bounding-box verification in A02.
-3. **No final A02 train/val/test split is created in A01.1.** All records carry `image_group` (`grp_00001..grp_17149`) so A02 can split cleanly without burst or near-duplicate leakage.
+2. **A02 Annotation Gate Required Before Underrepresented Class Training**: `broken_streetlight` (`51` labelled + `80` Wikimedia pre-labelled), `damaged_traffic_signal` (`13` labelled + `65` Wikimedia pre-labelled), and `fallen_utility_pole` (`80` Wikimedia pre-labelled + `657` auxiliary `leaning_utility_pole`) have real-world candidates queued under `review_status: pending_review` in `ml/data/prelabelled_for_review/` (`735` ingested photos, `1,366` proposed boxes via `IDEA-Research/grounding-dino-base`). Unreviewed predictions are strictly excluded from `ml/data/processed/`.
+3. **Final Leak-Free A02 Processed Splits & Readiness Gate (`ml/data/processed/data.yaml`)**: Generated via `ml/scripts/prepare_a02_dataset.py` (`seed=42`; [DATASET_CARD.md](file:///e:/BE%20PROJECT/docs/DATASET_CARD.md), [readiness.json](file:///e:/BE%20PROJECT/ml/reports/readiness.json), [source_bias_report.json](file:///e:/BE%20PROJECT/ml/reports/source_bias_report.json)).
+
+---
+
+## 6. A02 Final Processed Splits, Readiness Gate & Source-Bias Audit
+
+| Split | Images | Unique Groups | Boxes | Background Negatives | Isolation & Domain Notes |
+|---|---:|---:|---:|---:|---|
+| `train` | `11,314` | `10,763` | `12,904` | `5,811` | 70% stratified `image_group` split |
+| `val` | `2,445` | `2,307` | `2,703` | `1,259` | 15% disjoint `image_group` validation split |
+| `test` | `2,403` | `2,305` | `2,751` | `1,239` | 15% disjoint `image_group` internal test split |
+| `external_test` | `1,091` | `1,055` | `1,941` | `121` | **Source-isolated** holdout reserved before 70/15/15 (`mendeley_tp95cdvgm8_potholes`, `john_saint_suarnaba_damages`, `roboflow_waterlogging_cityops`, `epdcl_pd_defect` `Straight_Pole` negatives) |
+| **Total Processed** | **`17,253`** | **`16,430`** | **`20,299`** | **`8,430`** | Zero EXIF/GPS tags (`6,020` source JPEGs stripped during export); `721` awaiting-class-only images excluded (`657` `epdcl` leaning poles, `51` `broken_streetlight`, `13` `damaged_traffic_signal`); `735` `pending_review` Wikimedia pre-labels quarantined |
+
+### Readiness Gate Results (`300 train / 50 val / 50 test / 50 external_test`)
+
+| Class | Train Inst. | Val Inst. | Test Inst. | External Test Imgs (Inst.) | Sources | Readiness Status |
+|---|---:|---:|---:|---:|---:|---|
+| `pothole` | `7,148` | `1,456` | `1,554` | `663` (`1,076`) | `5` | **`ELIGIBLE` (class `0`)** |
+| `damaged_road` | `4,307` | `940` | `907` | `109` (`401`) | `3` | **`ELIGIBLE` (class `1`)** |
+| `waterlogging` | `1,449` | `307` | `290` | `198` (`464`) | `4` | **`ELIGIBLE` (class `2`)** |
+| `broken_streetlight` | `0` | `0` | `0` | `51` (`64`) | `1` (+`80` pending) | **`AWAITING DATA`** *(excluded from `data.yaml`; manual verification enabled)* |
+| `damaged_traffic_signal` | `0` | `0` | `0` | `13` (`27`) | `1` (+`65` pending) | **`AWAITING DATA`** *(excluded from `data.yaml`; manual verification enabled)* |
+| `fallen_utility_pole` | `0` | `0` | `0` | `0` (`0`) | `0` (+`80` pending) | **`AWAITING DATA`** *(excluded from `data.yaml`; manual verification enabled)* |
+| `leaning_utility_pole` | *(460 imgs / 508)* | *(99 imgs / 109)* | *(98 imgs / 112)* | `0` (`0`) | `1` (aux) | **`AWAITING DATA`** *(auxiliary-only; excluded & never auto-promoted to fallen pole)* |
+| `other` | — | — | — | — | — | **`MANUAL ONLY`** *(never included in YOLO classes)* |
+
+- **Source-Bias Risk (`source_bias_report.json`)**: `waterlogging` derives `74.5%` of positive boxes from positive-only Roboflow sources (`convergeone`, `lw9t6`, `cityops`), with only `23` same-source background negatives (`xaltb`). Dry asphalt backgrounds from `rdd2022_india` / `bharatpothole` / `lorenzoarcioni` supply road negatives, so wet-road glare false positives must be checked in A03 using reviewed Wikimedia `contrast_wet_road` images.
