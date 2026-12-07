@@ -1,64 +1,68 @@
-# Local Hazard Photo Collection Protocol (4-Member Team)
+# Road Hazard Dataset Acquisition, Annotation & Evaluation Protocol (A01.1)
 
-**Scope:** Field collection of genuine smartphone road-hazard and contrast photographs for **A02** model fine-tuning and local evaluation (`phone_test`).
-**Zero-fabrication rule:** Synthetic, AI-generated, Google Street View, stock, or news/social-media images must **never** be added or labeled as real data.
-
----
-
-## 1. Team & Batch Ownership
-
-All four project team members collect real smartphone photos across assigned municipal zones, road types, and weather conditions. Each outing produces one batch directory named by `session_id`:
-
-`YYYYMMDD_<member_initials>_<area_slug>_s<NN>` (example: `20261210_sk_shivajinagar_s01`)
-
-Each batch includes a `batch_notes.csv` / log recording:
-- `session_id`, collector initials, date/time window (IST)
-- General area / road class (urban arterial, residential lane, highway junction) — **do not publish raw private home coordinates**
-- Weather & lighting (`dry_day`, `overcast`, `rain_wet`, `dusk`, `night_streetlit`)
-- Target categories captured and count of contrast negatives
+This document supersedes the initial field-collection plan. By team decision, **mandatory physical field photography by team members is replaced** with an automated, reproducible workflow combining permissively licensed public datasets, Wikimedia Commons real-world photo acquisition, AI-assisted pre-labelling proposals, and computer-based human verification.
 
 ---
 
-## 2. Field Safety Rules (Mandatory)
+## 1. Automated Public Photo & Dataset Acquisition Policy
 
-1. **Never stand on a live traffic lane** to frame a photo. Capture from the footpath, shoulder, pedestrian crossing refuge, or parked-safe curb.
-2. **Electrical & Pole Hazards (`fallen_utility_pole`, `broken_streetlight`, `damaged_traffic_signal`):** Maintain at least **10 m clearance** from any leaning/downed pole, exposed cable, or sparking fixture. Never touch poles, junction boxes, or wet puddles near energized hardware.
-3. **Rain & Low-Light Safety:** Wear light/reflective outer clothing at dusk/night or in rain; work in pairs when photographing busy junctions.
-4. **Waterlogging Depth:** Do not step into deep standing water of unknown depth (hidden open manholes/excavations). Photograph from dry high ground.
+1. **Labelled Object-Detection Datasets**
+   - Acquired exclusively from auditable public repositories (Kaggle, Roboflow Universe, Mendeley Data, Hugging Face) via scripted fetchers (`ml/scripts/fetch_kaggle.py`, `ml/scripts/fetch_roboflow.py`, `ml/scripts/fetch_mendeley.py`).
+   - Only datasets with verified permissive licences (`CC0`, `CC BY *`, `CC BY-SA *`, `MIT`, `Apache-2.0`) and visual contact-sheet confirmation are marked `VERIFIED_ACCEPT` or `VERIFIED_AUXILIARY` in [sources.yaml](file:///e:/BE%20PROJECT/ml/configs/sources.yaml).
+   - Datasets exhibiting normal-object label conflation (e.g., intact daytime streetlamps tagged as broken), watermarked stock scrapes (`Alamy`, `Shutterstock`, `GettyImages`, `CanStock`), off-domain imagery (indoor plumbing, river floods, microscopic texture patches), or `NC`/`ND` restrictions are logged as `VERIFIED_REJECT`.
 
----
-
-## 3. Target Conditions & What Counts as Positive vs Contrast
-
-### Visual Variation Matrix
-Every category batch should span:
-- **Lighting:** Bright sun (hard shadows), overcast, night under streetlamps, wet-surface specular glare / rain.
-- **Angles & Distances:** Close-up (`1.5–3 m`, ~30–45° citizen standing angle), medium (`4–8 m` street view), straight-on and oblique (`<=45°`).
-- **Surfaces:** Asphalt, concrete, paver blocks, unpaved/broken shoulders.
-
-### Class Criteria & Hard Contrast Negatives
-- **`pothole`** *(eval + phone adaptation)*: Phone-angle views alongside **contrast negatives** (manholes, drain grates, sewer covers, repaired asphalt patches, dark shadows).
-- **`damaged_road`**: Focus specifically on **broken pavement edges, subsided road chunks, and missing surface layers** (missing from RDD2022 cracks).
-- **`waterlogging`**: Roadway puddles/flooded lanes obstructing travel; include **contrast negatives** of damp/wet asphalt without pooling and normal rainwater drains.
-- **`broken_streetlight`**: **Must show visible physical damage** (shattered luminaire head, hanging fixture, snapped/bent lamp arm, exposed wiring, tilted pole). **Never** label an unlit daytime upright pole as broken; capture **normal upright streetlights** as contrast negatives.
-- **`damaged_traffic_signal`**: **Must show visible physical damage** (tilted/twisted head, broken visor/housing, cracked/missing lens, hanging signal). Capture **normal working/off traffic signals** as contrast negatives.
-- **`fallen_utility_pole`**: **Must show visibly fallen, collapsed, severely tilted, or snapped utility poles** obstructing or leaning dangerously over roadways/footpaths. Capture **normal straight upright poles** as contrast negatives.
+2. **Wikimedia Commons Open-Photo Acquisition (`ml/scripts/fetch_wikimedia.py`)**
+   - Uses the official MediaWiki Action API (`https://commons.wikimedia.org/w/api.php`) with rate-limiting and a descriptive `User-Agent`.
+   - **Never scrapes** Google Images, proprietary stock libraries, or copyrighted news portals, and rejects synthetic/AI-generated imagery.
+   - Enforces a strict open-licence whitelist (`CC0`, `CC BY *`, `CC BY-SA *`, `Public domain`), rejecting any `NC`, `ND`, `Fair use`, or unverified copyright status.
+   - Saves raster bitmap images (`>= 320x240`) into `ml/data/unlabelled_candidates/<bucket>/` and records full provenance in `ml/data/unlabelled_candidates/manifest.jsonl`:
+     - `source_url`, `original_file_url`, `download_url`, `author`, `credit`, `license`, `attribution`
+     - `sha256`, `width`, `height`, `mime`
+     - `event_metadata` (`date_time_original`, `categories`, `description`)
+     - `location_metadata` (`gps_latitude`, `gps_longitude`)
+     - `candidate_category`, `bucket`, `is_contrast`, `annotation_status`, `confirmed_negative`
 
 ---
 
-## 4. Camera Settings & File Naming
+## 2. Quarantine & Negative-Sample Safety Rules
 
-- **Camera:** Primary rear lens (`1x`, no digital zoom > `1.5x`, no beauty/AI scene filters).
-- **Resolution:** Native photo (`>= 1080p` JPEG/HEIC exported to JPEG; backend minimum is `320x320` px).
-- **Focus & Motion:** Pause 0.5 s after tapping focus; reject visibly motion-blurred shots on the spot (backend Laplacian blur threshold `< 100`).
-- **Orientation:** Mix portrait (`~60%`, typical citizen phone hold) and landscape (`~40%`).
-- **File naming before ingestion:** `<session_id>__<category_hint>__<seq:04d>.jpg` (e.g., `20261210_sk_shivajinagar_s01__waterlogging__0001.jpg`).
+- **No unannotated hazard candidate is ever treated as a negative background.** Every image in hazard candidate buckets (`broken_streetlight`, `damaged_traffic_signal`, `fallen_utility_pole`, `waterlogging`, `pothole`, `damaged_road`) has `annotation_status: "unlabelled_candidate"` and `confirmed_negative: false` until reviewed and annotated by a human annotator.
+- **Confirmed negative / contrast sources** come from two clean paths:
+  1. Verified negative labels inside labelled datasets (e.g., `RDD2022 India` zero-hazard frames, `EPDCL` `Straight_Pole`, `lorenzoarcioni` `manhole`-only frames, `Drain Hole` / `Sewer Cover`).
+  2. Wikimedia `contrast_*` buckets (`contrast_streetlight`, `contrast_traffic_signal`, `contrast_utility_pole`, `contrast_wet_road`, `contrast_manhole_cover`, `is_contrast: true`), which are curated as contrast candidates and still require human verification before inclusion in A02 training/evaluation negatives.
 
 ---
 
-## 5. Privacy, EXIF Stripping & Copyright Compliance
+## 3. Computer-Based AI Pre-Labelling & Human Review Workflow (Prepared for A02)
 
-1. **PII Redaction:** Before committing or sharing batches for annotation, inspect every photo and blur all recognizable human faces and vehicle registration plates (OpenCV/manual mask).
-2. **Strip EXIF Metadata:** Strip all EXIF GPS coordinates, camera serial numbers, and device metadata from every collected image (matching the backend's EXIF transpose + metadata removal pipeline) before moving into shared team storage.
-3. **Consent:** If a photo prominently captures private property interiors or identifiable bystanders, obtain written consent or discard and reshoot from a public angle without bystanders.
-4. **Prohibited Sources:** Strictly **no** screenshots from news articles, social media posts, Google Street View, CCTV feeds without authorization, or stock photography websites.
+Configuration is defined in [annotation_proposal.yaml](file:///e:/BE%20PROJECT/ml/configs/annotation_proposal.yaml) (no pre-labelling weights or heavy inference packages are installed in A01.1):
+
+1. **Batch Pre-Labelling (A02 prep)**: Run zero-shot open-vocabulary detection (`IDEA-Research/grounding-dino-base`) over `ml/data/unlabelled_candidates/` using per-class text prompts and thresholds (`0.28–0.32`).
+2. **Mandatory Human Review (Label Studio / CVAT)**:
+   - Import candidate images + YOLO pre-label boxes into a local desktop review queue.
+   - Human reviewers **must inspect, adjust box boundaries, correct class names, or reject false detections** on every image before promotion. Raw AI predictions are **never** accepted directly as ground truth.
+   - Specific trap checks:
+     - `broken_streetlight`: reject normal unlit daytime streetlamps; keep physically broken, shattered, dangling, or knocked-down fixtures.
+     - `damaged_traffic_signal`: keep bent, hanging, shattered, or downed signals; reject undamaged multi-aspect traffic lights.
+     - `fallen_utility_pole`: distinguish collapsed/snapped/severely leaning poles from intact straight poles (`contrast_utility_pole`).
+3. **Privacy & Attribution Hygiene**:
+   - Blur or exclude close-up readable faces and licence plates prior to external dataset redistribution.
+   - Preserve the formatted Wikimedia `attribution` string from `manifest.jsonl` whenever publishing derived checkpoints/reports relying on `CC BY` / `CC BY-SA` media.
+
+---
+
+## 4. Deduplication & Split-Leakage Prevention (`image_group`)
+
+- `ml/scripts/convert_voc_to_yolo.py` collapses redundant Roboflow `.rf.` pre-augmented copies per base stem, removes cross-dataset exact `SHA-256` duplicates, and removes cross-source perceptual-hash (`pHash <= 6`) duplicates.
+- Surviving records are clustered via Union-Find on `(source_id, base_stem)` and within-source `pHash <= 6` into deterministic `image_group` IDs (`grp_00001`, ...).
+- When creating A02 splits (no final A02 train/val/test split is created in A01.1), **all images sharing an `image_group` or Wikimedia upload event/burst** must stay in the same split to prevent scene leakage.
+
+---
+
+## 5. Independent External Holdout Evaluation Strategy (A02/A04)
+
+- Because no physical field collection was conducted, **Pune-specific local phone field evaluation has NOT been performed** and must be reported honestly as a domain limitation until local validation media is voluntarily added.
+- Instead, **A02/A04** will evaluate cross-source smartphone/street generalization by reserving a strictly isolated `external_test` holdout composed of:
+  1. Held-out phone/street `image_group` clusters from independent primary sources (`mendeley_tp95cdvgm8_potholes`, `kaggle_lorenzoarcioni_road_damage` handheld `YYYYMMDD_*` frames, `epdcl_pd_defect`).
+  2. Independently sourced, human-verified Wikimedia Commons street hazard and contrast photos (`unlabelled_candidates/` after A02 human annotation).
+- Optional future street photographs captured voluntarily can be appended directly using the `manifest.jsonl` schema and ingested into `external_test` without modifying backend or training code.

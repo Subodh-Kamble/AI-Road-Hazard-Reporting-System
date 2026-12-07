@@ -1,0 +1,92 @@
+# A01.1 -> A02 AI-Assisted Pre-Labelling & Human Verification Proposal
+# Note: Model weights and inference dependencies are intentionally deferred to A02.
+
+version: "1.0"
+status: prepared_for_a02
+auto_ground_truth_allowed: false
+human_review_required: true
+
+prelabeller:
+  recommended_model: IDEA-Research/grounding-dino-base
+  fallback_model: autodistill/grounding-dino
+  input_dir: ml/data/unlabelled_candidates
+  manifest_file: ml/data/unlabelled_candidates/manifest.jsonl
+  proposed_output_dir: ml/data/prelabelled_for_review
+  export_format: yolo_txt_plus_review_queue
+
+class_prompts:
+  broken_streetlight:
+    prompts:
+      - "broken street light"
+      - "damaged lamppost"
+      - "fallen street light pole"
+      - "hanging broken street lamp"
+    box_threshold: 0.30
+    text_threshold: 0.25
+    contrast_bucket: contrast_streetlight
+    rejection_criteria:
+      - "Reject intact street lamps photographed during daytime or dusk simply because bulbs are off."
+      - "Reject decorative garden lights, indoor lamps, or intact traffic bollards."
+
+  damaged_traffic_signal:
+    prompts:
+      - "damaged traffic signal"
+      - "broken traffic light"
+      - "hanging traffic light"
+      - "leaning traffic signal pole"
+    box_threshold: 0.30
+    text_threshold: 0.25
+    contrast_bucket: contrast_traffic_signal
+    rejection_criteria:
+      - "Reject normal upright multi-aspect intersection signals in good working order."
+      - "Reject obscured pedestrian walk signs unless casing/pole is physically broken or displaced."
+
+  fallen_utility_pole:
+    prompts:
+      - "fallen utility pole"
+      - "broken electric pole"
+      - "snapped telephone pole"
+      - "leaning wooden utility pole"
+    box_threshold: 0.28
+    text_threshold: 0.24
+    contrast_bucket: contrast_utility_pole
+    rejection_criteria:
+      - "Keep leaning (>15 deg) or collapsed/snapped utility poles; reject straight upright poles even when silhouetted or overgrown."
+      - "Route clear upright poles from contrast_utility_pole ONLY as human-verified negative backgrounds."
+
+  waterlogging:
+    prompts:
+      - "flooded asphalt road"
+      - "waterlogged city street"
+      - "deep standing rainwater on street"
+    box_threshold: 0.32
+    text_threshold: 0.26
+    contrast_bucket: contrast_wet_road
+    rejection_criteria:
+      - "Reject river/lake floods without roadways or thin wet asphalt glare from normal light rain."
+
+  pothole:
+    prompts:
+      - "asphalt road pothole"
+      - "water-filled road pothole"
+    box_threshold: 0.32
+    text_threshold: 0.26
+    contrast_bucket: contrast_manhole_cover
+    rejection_criteria:
+      - "Reject intact closed circular/square manhole covers and utility trench patches."
+
+  damaged_road:
+    prompts:
+      - "cracked asphalt pavement"
+      - "damaged collapsed road surface"
+    box_threshold: 0.32
+    text_threshold: 0.26
+    contrast_bucket: contrast_wet_road
+    rejection_criteria:
+      - "Reject clean expansion joints and painted lane markings."
+
+review_and_leakage_rules:
+  review_tool: "Label Studio or CVAT with pre-loaded YOLO candidate boxes"
+  quarantine_rule: "All unannotated hazard candidates retain confirmed_negative=false and are excluded from negative mining until human-verified."
+  split_leakage_rule: "Group photos sharing Wikimedia upload bursts (matching author + event/date prefix) or pHash <= 6 before A02 train/val/test assignment."
+  external_test_rule: "Never validate or benchmark final A02/A04 metrics on unverified pre-labels; reserve human-verified multi-source street photos strictly for external_test."

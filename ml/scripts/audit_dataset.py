@@ -118,8 +118,12 @@ def audit_yolo_dataset(
         }
     )
     class_stats: dict[str, dict[str, Any]] = {
-        cname: {"images_with_class": 0, "boxes": 0} for cname in class_names.values()
+        cname: {"images_with_class": 0, "boxes": 0, "unique_image_groups": 0, "phone_style_images": 0, "independent_sources": []}
+        for cname in class_names.values()
     }
+    class_groups: dict[str, set[str]] = {cname: set() for cname in class_names.values()}
+    class_sources: dict[str, set[str]] = {cname: set() for cname in class_names.values()}
+    all_groups: set[str] = set()
 
     corrupt_files: list[str] = []
     invalid_box_records: list[dict[str, Any]] = []
@@ -220,9 +224,16 @@ def audit_yolo_dataset(
 
         if not parsed_boxes:
             s_stat["background_negative_images"] += 1
+        img_group = str(rec.get("image_group") or img_path.stem)
+        is_phone = bool(rec.get("is_phone_style"))
+        all_groups.add(img_group)
         for cid in classes_in_image:
             cname = class_names[cid]
             class_stats[cname]["images_with_class"] += 1
+            if is_phone:
+                class_stats[cname]["phone_style_images"] += 1
+            class_groups[cname].add(img_group)
+            class_sources[cname].add(source_id)
             if len(sample_candidates[cid]) < max_samples_per_class:
                 sample_candidates[cid].append((img_path, parsed_boxes))
 
@@ -275,6 +286,10 @@ def audit_yolo_dataset(
             _draw_sample(img_path, boxes, class_names, samples_dir / cname / f"{idx:02d}_{img_path.name}.jpg")
         rendered_counts[cname] = len(items)
 
+    for cname in class_stats:
+        class_stats[cname]["unique_image_groups"] = len(class_groups[cname])
+        class_stats[cname]["independent_sources"] = sorted(class_sources[cname])
+
     size_dist = {
         "min_width": min(widths) if widths else None,
         "median_width": int(np.median(widths)) if widths else None,
@@ -286,6 +301,8 @@ def audit_yolo_dataset(
 
     report: dict[str, Any] = {
         "total_images": len(image_files),
+        "unique_image_groups": len(all_groups),
+        "total_background_negatives": sum(v["background_negative_images"] for v in source_stats.values()),
         "corrupt_images_count": len(corrupt_files),
         "corrupt_files": corrupt_files[:50],
         "invalid_boxes_count": len(invalid_box_records),
@@ -322,11 +339,14 @@ def audit_yolo_dataset(
         "",
         "## Per-Class Totals",
         "",
-        "| Class | Images with class | Bounding boxes |",
-        "|---|---:|---:|",
+        "| Class | Images with class | Unique image groups | Boxes | Phone-style images | Independent sources |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for cname, cvals in class_stats.items():
-        md_lines.append(f"| `{cname}` | {cvals['images_with_class']:,} | {cvals['boxes']:,} |")
+        md_lines.append(
+            f"| `{cname}` | {cvals['images_with_class']:,} | {cvals['unique_image_groups']:,} | "
+            f"{cvals['boxes']:,} | {cvals['phone_style_images']:,} | {len(cvals['independent_sources'])} |"
+        )
 
     md_lines.extend([
         "",

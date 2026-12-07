@@ -77,3 +77,20 @@ source_mappings:
   # EPDCL/pd-defect pole_lean_assessment
   Leaned_Pole: leaning_utility_pole
   Straight_Pole: background_negative
+
+  # A01.1 verified sources (lorenzoarcioni, john-saint-suarnaba, abhay-tko6t, mendeley tp95cdvgm8)
+  crack: damaged_road
+  cracked_road: damaged_road
+  Crack-damage-hole: damaged_road
+  street light broken: broken_streetlight
+  broken_streetlight: broken_streetlight
+  traffic light broken: damaged_traffic_signal
+  o: pothole
+  broken_sign: ignore
+  garbage: ignore
+  open_drain: ignore
+  stray_animal: ignore
+  open_manhole: ignore
+  exposed_wires: ignore
+  broken_bus_shelter: ignore
+  graffiti: ignore

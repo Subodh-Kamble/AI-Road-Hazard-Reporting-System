@@ -19,6 +19,12 @@ from convert_voc_to_yolo import (  # noqa: E402
     parse_voc_xml,
     parse_yolo_label_file,
 )
+from fetch_wikimedia import (  # noqa: E402
+    QuerySpec,
+    build_attribution,
+    extract_candidate_metadata,
+    is_permitted_wikimedia_license,
+)
 
 
 def _save_test_image(path: Path, color: tuple[int, int, int] = (90, 120, 150)) -> None:
@@ -50,6 +56,10 @@ def test_label_mapping_covers_all_unified_categories_and_hard_negatives() -> Non
     assert raw_to_target["D00"] == "damaged_road"
     assert raw_to_target["D10"] == "damaged_road"
     assert raw_to_target["D20"] == "damaged_road"
+    assert raw_to_target["crack"] == "damaged_road"
+    assert raw_to_target["Crack-damage-hole"] == "damaged_road"
+    assert raw_to_target["street light broken"] == "broken_streetlight"
+    assert raw_to_target["traffic light broken"] == "damaged_traffic_signal"
     assert raw_to_target["Drain Hole"] == "background_negative"
     assert raw_to_target["Sewer Cover"] == "background_negative"
     assert raw_to_target["manhole"] == "background_negative"
@@ -186,3 +196,145 @@ def test_end_to_end_tiny_converter_and_audit(tmp_path: Path) -> None:
     assert summary["total_boxes"] == 1
     assert summary["total_background_negatives"] == 1
     assert (interim / "labels" / "tiny_yolo__train__neg.txt").read_text(encoding="utf-8") == ""
+
+
+def test_wikimedia_license_whitelist_and_attribution() -> None:
+    for ok_lic in ("CC0 1.0", "CC BY 4.0", "CC BY-SA 2.0", "CC-BY-3.0", "Public domain", "PD-self"):
+        permitted, normalized = is_permitted_wikimedia_license(ok_lic)
+        assert permitted is True, f"Expected permissive licence to pass: {ok_lic}"
+        assert normalized
+
+    for bad_lic in ("CC BY-NC 4.0", "CC BY-NC-SA 3.0", "CC BY-ND 4.0", "Fair use", "Copyrighted", ""):
+        permitted, _ = is_permitted_wikimedia_license(bad_lic)
+        assert permitted is False, f"Expected restricted licence to be rejected: {bad_lic}"
+
+    attr = build_attribution(
+        "File:Broken_lamp.jpg",
+        "Alice Doe",
+        "CC BY-SA 4.0",
+        "https://commons.wikimedia.org/wiki/File:Broken_lamp.jpg",
+    )
+    assert "Alice Doe" in attr
+    assert "CC BY-SA 4.0" in attr
+    assert "commons.wikimedia.org" in attr
+
+
+def test_wikimedia_metadata_quarantine_and_contrast_flags() -> None:
+    hazard_spec = QuerySpec(
+        bucket="broken_streetlight",
+        candidate_category="broken_streetlight",
+        is_contrast=False,
+    )
+    contrast_spec = QuerySpec(
+        bucket="contrast_streetlight",
+        candidate_category="normal_streetlight",
+        is_contrast=True,
+    )
+    page = {
+        "title": "File:Broken_lamp_street.jpg",
+        "imageinfo": [
+            {
+                "mime": "image/jpeg",
+                "width": 1024,
+                "height": 768,
+                "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Broken_lamp_street.jpg",
+                "thumburl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Broken_lamp_street.jpg/1280px.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Broken_lamp_street.jpg",
+                "extmetadata": {
+                    "LicenseShortName": {"value": "CC BY-SA 4.0"},
+                    "Artist": {"value": "<a href='#'>Bob Photographer</a>"},
+                    "ImageDescription": {"value": "Damaged street light pole after storm"},
+                    "GPSLatitude": {"value": "18.5204"},
+                    "GPSLongitude": {"value": "73.8567"},
+                    "DateTimeOriginal": {"value": "2024-08-15 10:00:00"},
+                    "Categories": {"value": "Damaged street lights"},
+                },
+            }
+        ],
+    }
+
+    hazard_meta = extract_candidate_metadata(page, hazard_spec, "Category:Damaged_street_lights")
+    assert hazard_meta is not None
+    assert hazard_meta["annotation_status"] == "unlabelled_candidate"
+    assert hazard_meta["confirmed_negative"] is False
+    assert hazard_meta["is_contrast"] is False
+    assert hazard_meta["author"] == "Bob Photographer"
+    assert hazard_meta["location_metadata"]["gps_latitude"] == "18.5204"
+    assert "Bob Photographer" in hazard_meta["attribution"]
+
+    contrast_meta = extract_candidate_metadata(page, contrast_spec, "search:street light night")
+    assert contrast_meta is not None
+    assert contrast_meta["is_contrast"] is True
+    assert contrast_meta["annotation_status"] == "contrast_candidate"
+    assert contrast_meta["confirmed_negative"] is False
+
+    # Reject non-commercial or watermarked stock
+    nc_page = json.loads(json.dumps(page))
+    nc_page["imageinfo"][0]["extmetadata"]["LicenseShortName"]["value"] = "CC BY-NC 4.0"
+    assert extract_candidate_metadata(nc_page, hazard_spec, "q") is None
+
+    stock_page = json.loads(json.dumps(page))
+    stock_page["imageinfo"][0]["extmetadata"]["Artist"]["value"] = "Alamy Stock contributor"
+    assert extract_candidate_metadata(stock_page, hazard_spec, "q") is None
+
+
+def test_converter_deduplication_and_image_group_preservation(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    interim = tmp_path / "interim"
+    sources_yaml = tmp_path / "sources.yaml"
+    sources_yaml.write_text(
+        """sources:
+  - id: primary_phone
+    status: VERIFIED_ACCEPT
+    domain: phone_and_street
+    images_subdir: IMG
+    labels_subdir: TXT
+    yolo_class_names: [pothole, crack, manhole]
+  - id: rf_pack
+    status: VERIFIED_ACCEPT
+    domain: mixed
+""",
+        encoding="utf-8",
+    )
+
+    p_img = raw / "primary_phone" / "IMG"
+    p_lbl = raw / "primary_phone" / "TXT"
+    p_img.mkdir(parents=True)
+    p_lbl.mkdir(parents=True)
+    _save_test_image(p_img / "street_001.jpg", color=(60, 100, 160))
+    (p_lbl / "street_001.txt").write_text("1 0.5 0.5 0.3 0.2\n", encoding="utf-8")
+    _save_test_image(p_img / "manhole_002.jpg", color=(180, 170, 70))
+    (p_lbl / "manhole_002.txt").write_text("2 0.5 0.5 0.2 0.2\n", encoding="utf-8")
+
+    rf_dir = raw / "rf_pack"
+    (rf_dir / "train" / "images").mkdir(parents=True)
+    (rf_dir / "train" / "labels").mkdir(parents=True)
+    (rf_dir / "data.yaml").write_text("names: ['pothole']\n", encoding="utf-8")
+    # Exact byte duplicate of street_001 + redundant .rf. augmented duplicate
+    _save_test_image(rf_dir / "train" / "images" / "dup_jpg.rf.aaa111.jpg", color=(60, 100, 160))
+    (rf_dir / "train" / "labels" / "dup_jpg.rf.aaa111.txt").write_text("0 0.5 0.5 0.3 0.2\n", encoding="utf-8")
+    _save_test_image(rf_dir / "train" / "images" / "dup_jpg.rf.bbb222.jpg", color=(60, 100, 160))
+    (rf_dir / "train" / "labels" / "dup_jpg.rf.bbb222.txt").write_text("0 0.5 0.5 0.3 0.2\n", encoding="utf-8")
+
+    summary = convert_all_sources(
+        raw_root=raw,
+        interim_root=interim,
+        sources_path=sources_yaml,
+        deduplicate=True,
+    )
+    assert summary["deduplication"]["collapsed_rf_augmented"] == 1
+    assert summary["deduplication"]["removed_exact_sha256"] == 1
+    assert summary["total_images"] == 2
+    assert summary["total_background_negatives"] == 1
+
+    records = [
+        json.loads(line)
+        for line in (interim / "metadata" / "records.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert len(records) == 2
+    for rec in records:
+        assert rec["image_group"].startswith("grp_")
+        assert len(rec["sha256"]) == 64
+        assert rec["is_phone_style"] is True
+        assert rec["source_id"] == "primary_phone"

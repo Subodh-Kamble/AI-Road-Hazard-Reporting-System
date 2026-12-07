@@ -312,3 +312,143 @@ sources:
     source_type: kaggle
     domain: dashcam
     notes: "Rejected by default due to Non-Commercial (NC) ShareAlike restriction when permissive CC BY-SA 4.0 Indian datasets (RDD2022 India, BharatPotHole) already cover dashcam potholes and cracks."
+
+  # === A01.1 Public Dataset Expansion & Gap Resolution ===
+
+  - id: john_saint_suarnaba_damages
+    url: https://universe.roboflow.com/john-saint-suarnaba/damages-detection-ixvjc-zolih
+    roboflow_workspace: john-saint-suarnaba
+    roboflow_project: damages-detection-ixvjc-zolih
+    roboflow_version: 3
+    what: "Damages detection v3 (174 images): Crack-damage-hole (401 boxes), street light broken (64 boxes), traffic light broken (28 boxes)."
+    categories: [broken_streetlight, damaged_traffic_signal, damaged_road]
+    licence_seen: "CC BY 4.0 (verified via Roboflow project metadata API)"
+    status: VERIFIED_ACCEPT
+    source_type: roboflow
+    domain: phone_mixed
+    exclude_filename_substrings: ["12_jpg.rf.7e9ff817bee292"]
+    notes: "Visual contact-sheet audit confirmed real knocked/shattered/dangling streetlights and broken/tilted traffic signals. Excluded 1 Alamy watermarked traffic light image (12_jpg.rf.7e9ff817bee292) during conversion."
+
+  - id: kaggle_lorenzoarcioni_road_damage
+    url: https://www.kaggle.com/datasets/lorenzoarcioni/road-damage-dataset-potholes-cracks-and-manholes
+    kaggle_slug: lorenzoarcioni/road-damage-dataset-potholes-cracks-and-manholes
+    what: "Road Damage Dataset: Potholes, Cracks and Manholes (Zenodo DOI 10.5281/zenodo.17834373; 2,009 images with 1,261 pothole, 2,519 crack, 957 manhole boxes)."
+    categories: [pothole, damaged_road]
+    licence_seen: "MIT (verified via Kaggle API dataset-metadata.json)"
+    status: VERIFIED_ACCEPT
+    source_type: kaggle
+    domain: phone_and_gopro
+    images_subdir: data/images
+    labels_subdir: data/labels-YOLO
+    yolo_class_names: [pothole, crack, manhole]
+    notes: "Real smartphone and stabilized GoPro 640x360 road images. Closed manholes map to background_negative so manhole-only images act as hard-negative road contrast samples."
+
+  - id: mendeley_tp95cdvgm8_potholes
+    url: https://data.mendeley.com/datasets/tp95cdvgm8/1
+    mendeley_id: tp95cdvgm8
+    mendeley_version: 1
+    mendeley_files: [Potholes.zip, ReadMe.txt]
+    what: "An Annotated Water-Filled, and Dry Potholes Dataset (University of Kent, 713 images, 1,157 boxes, faces/plates anonymized)."
+    categories: [pothole]
+    licence_seen: "CC BY 4.0 (verified via DataCite API DOI 10.17632/tp95cdvgm8.1)"
+    status: VERIFIED_ACCEPT
+    source_type: mendeley
+    domain: phone_and_street
+    images_subdir: IMG
+    labels_subdir: TXT
+    yolo_class_names: [pothole]
+    notes: "Clean handheld and street-level water-filled & dry pothole images from DataCite-verified CC BY 4.0 Mendeley repository."
+
+  - id: roboflow_abhay_potholes
+    url: https://universe.roboflow.com/abhay-tko6t/civic_issues_v1-dc7ae
+    roboflow_workspace: abhay-tko6t
+    roboflow_project: civic_issues_v1-dc7ae
+    roboflow_version: 1
+    what: "civic_issues_v1 v1 (665 images, 1,740 pothole boxes; remaining civic classes empty)."
+    categories: [pothole]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_ACCEPT
+    source_type: roboflow
+    domain: phone_mixed
+    notes: "Street and close-up pothole scenes; deduplicated against existing pothole datasets during conversion."
+
+  - id: roboflow_roadscanai_waterlogging
+    url: https://universe.roboflow.com/roadscanai/waterlogging-ltccv-9sznf
+    what: "Waterlogging v2 (328 images)."
+    categories: [waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: river_flood
+    notes: "Rejected after visual contact-sheet audit: primarily European river/canal/bridge floods and repeated multi-angle riverside house shots with arbitrary small water patches, not road waterlogging."
+
+  - id: roboflow_tanikas_civic_issues
+    url: https://universe.roboflow.com/tanikas-space/civic-issues-nq7sy
+    what: "Civic Issues v6 (250 images across 6 classes)."
+    categories: [broken_streetlight, pothole, waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed_web
+    notes: "Rejected after visual contact-sheet audit: broken_street_lights and waterlogging contain multiple Alamy/Shutterstock watermarked stock scrapes and tiny <300px Google-scraped thumbnails."
+
+  - id: roboflow_akash_jannet_civic
+    url: https://universe.roboflow.com/akash-kumar-saurav/jannet-civic-issues
+    what: "jannet-civic-issues v2 (9,067 images across 6 classes)."
+    categories: [broken_streetlight, pothole]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed_web
+    notes: "Rejected after visual contact-sheet audit: broken_street_light heavily conflates normal daytime/dusk intact streetlights with broken lamps; water_leakage shows indoor plumbing pipes/ceilings plus 178 Getty/stock filenames; open_manhole includes CanStockPhoto watermarks and inverted/grayscale augmentations."
+
+  - id: roboflow_waste_civic_w719a
+    url: https://universe.roboflow.com/waste-ymcpc/civic-issue-detection-w719a
+    what: "Civic Issue Detection v1 (7,570 images, numeric class IDs 0/2/3/5)."
+    categories: [pothole, broken_streetlight]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed_web
+    notes: "Rejected due to corrupted numeric class mapping (only numeric IDs 0/2/3/5 populated while named hazard classes have 0 annotations) and web-scraped collage filenames."
+
+  - id: roboflow_billboard_civic_4rf9p
+    url: https://universe.roboflow.com/billboard-xzrwa/civic-issues-4rf9p
+    what: "civic issues (41 images, 0 exported versions)."
+    categories: [manhole]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: VERIFIED_REJECT
+    source_type: roboflow
+    domain: mixed_web
+    notes: "Rejected: zero exported dataset versions and only 41 images covering manhole covers."
+
+  - id: kaggle_hskimdongjun_road_surface
+    url: https://www.kaggle.com/datasets/hskimdongjun/mudnon-mudcommonflooded-road-surface-dataset
+    kaggle_slug: hskimdongjun/mudnon-mudcommonflooded-road-surface-dataset
+    what: "(mud/non-mud/common)flooded road surface dataset (5,015 images, classification CSV)."
+    categories: [waterlogging]
+    licence_seen: "MIT (verified via Kaggle API)"
+    status: VERIFIED_REJECT
+    source_type: kaggle
+    domain: texture_patch
+    notes: "Rejected after visual contact-sheet audit: tight zoomed pavement/mud/water surface texture crops lacking street context and bounding boxes."
+
+  - id: hf_programmer_road_issues
+    url: https://huggingface.co/datasets/Programmer-RD-AI/road-issues-detection-dataset
+    what: "Road Issues Detection Dataset (CC0 1.0, DOI 10.57967/hf/6188, imagefolder classification)."
+    categories: [pothole, damaged_road]
+    licence_seen: "CC0-1.0 (verified via Hugging Face API)"
+    status: VERIFIED_REJECT
+    source_type: huggingface
+    domain: mixed_web
+    notes: "Not accepted for object detection: unboxed ImageFolder classification archive with drop_labels=true and Roboflow .rf. augmented copies."
+
+  - id: roboflow_chintan_civic_issues
+    url: https://universe.roboflow.com/chintan-sood/civic-issue-detection-q5kr9
+    what: "Civic-issue-detection v1 (16,714 orig / 44,095 augmented images: road_damage, waterlogging, garbage)."
+    categories: [damaged_road, waterlogging]
+    licence_seen: "CC BY 4.0 (verified via Roboflow API)"
+    status: DEFERRED_REDUNDANT
+    source_type: roboflow
+    domain: mixed_web
+    notes: "Inspected metadata (2.56 GB export); deferred because it lacks the underrepresented streetlight/traffic-signal/utility-pole classes while pothole, damaged_road, and waterlogging already have strong primary sources."
